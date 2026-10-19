@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 280" fill="none" role="img" aria-label="Lex Corporativo — Sistema de Inteligencia Jurídica">
+  <defs>
+    <linearGradient id="lockup-dark-gold" x1="160" y1="18" x2="400" y2="150" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D8B774" />
+      <stop offset="50%" stop-color="#C5A059" />
+      <stop offset="100%" stop-color="#9A7836" />
+    </linearGradient>
+  </defs>
+  <!-- Isotipo centrado -->
+  <g transform="translate(160, 12)">
+    <rect x="113" y="14" width="14" height="38" rx="1" fill="url(#lockup-dark-gold)" />
+    <path d="M14 62H226L214 74H127V146H113V74H26L14 62Z" fill="url(#lockup-dark-gold)" />
+    <path d="M38 86H102L91 97H49L38 86Z" fill="url(#lockup-dark-gold)" />
+    <path d="M138 86H202L191 97H149L138 86Z" fill="url(#lockup-dark-gold)" />
+  </g>
+  <!-- Nombre y leyenda con acento corregido (sobre fondo oscuro) -->
+  <text x="280" y="212" text-anchor="middle" fill="#FFFFFF" font-family="'Petrona Variable', Petrona, Georgia, serif" font-size="44" font-weight="600" letter-spacing="0.02em">Lex Corporativo</text>
+  <text x="280" y="246" text-anchor="middle" fill="#C5A059" font-family="'Manrope Variable', Manrope, system-ui, sans-serif" font-size="17" font-weight="500" letter-spacing="0.14em">SISTEMA DE INTELIGENCIA JURÍDICA</text>
+</svg>

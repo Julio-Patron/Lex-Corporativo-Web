@@ -1,0 +1,21 @@
+# Dependencias y build
+node_modules/
+dist/
+.astro/
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Prohibido versionar binarios de la aplicación (§0 y §7 de la especificación)
+*.exe
+*.msi
+*.dmg
+*.AppImage
+*.zip
+*.7z
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

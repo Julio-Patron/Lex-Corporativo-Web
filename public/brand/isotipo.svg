@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" fill="none" role="img" aria-label="Lex Corporativo — Isotipo">
+  <defs>
+    <linearGradient id="lex-gold-grad" x1="14" y1="14" x2="226" y2="146" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D8B774" />
+      <stop offset="50%" stop-color="#C5A059" />
+      <stop offset="100%" stop-color="#9A7836" />
+    </linearGradient>
+  </defs>
+  <!-- Eje superior -->
+  <rect x="113" y="14" width="14" height="38" rx="1" fill="url(#lex-gold-grad)" />
+  <!-- Travesaño principal y columna central -->
+  <path d="M14 62H226L214 74H127V146H113V74H26L14 62Z" fill="url(#lex-gold-grad)" />
+  <!-- Brazo inferior izquierdo -->
+  <path d="M38 86H102L91 97H49L38 86Z" fill="url(#lex-gold-grad)" />
+  <!-- Brazo inferior derecho -->
+  <path d="M138 86H202L191 97H149L138 86Z" fill="url(#lex-gold-grad)" />
+</svg>

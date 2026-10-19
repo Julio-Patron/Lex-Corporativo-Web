@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "sitePhase": 0,
+  "channel": "pilot",
+  "version": "1.0.0-rc.17",
+  "publishedAt": "2026-10-19T12:40:00Z",
+  "sourceSha": "6f68681adc0562c3a33b83c9deccb09c14a9a7c3",
+  "installer": {
+    "fileName": "Lex-Corporativo-Setup-1.0.0-rc.17.exe",
+    "url": null,
+    "bytes": 355007236,
+    "sha256": "3a4402a3af254d0c0d1f97306eca029e0dbe1d701ca2f02e318f8561875771d1",
+    "signed": false,
+    "signer": null,
+    "thumbprint": null
+  },
+  "requirements": {
+    "os": "Windows 10 22H2 / Windows 11",
+    "arch": "x64 (64 bits)",
+    "ramGb": 8,
+    "diskGb": 1.5,
+    "admin": false
+  },
+  "corpus": {
+    "version": "2026.07-phase4-official-federal-core",
+    "laws": 16,
+    "provisions": 7348,
+    "cutoffDate": "2026-07-31",
+    "manifestSha256": "469fe4ada8352c5bb43968f5b68c17e4ece2bc4120e41337919acaeb404ec337"
+  },
+  "byokProviders": ["gemini", "openai", "anthropic"],
+  "releaseNotesUrl": "https://lexcorporativo.mx/recursos/notas-de-version#1-0-0-rc-17",
+  "supportStatus": "pilot"
+}

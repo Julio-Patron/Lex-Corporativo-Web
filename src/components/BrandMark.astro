@@ -1,0 +1,67 @@
+---
+interface Props {
+  variant?: 'dark-surface' | 'light-surface';
+  showTagline?: boolean;
+  size?: 'sm' | 'md' | 'lg';
+}
+
+const {
+  variant = 'dark-surface',
+  showTagline = true,
+  size = 'md',
+} = Astro.props;
+
+const isDark = variant === 'dark-surface';
+---
+
+<div class="inline-flex items-center gap-3 select-none">
+  <div
+    class:list={[
+      'relative flex items-center justify-center rounded-lg border shrink-0',
+      size === 'sm' && 'w-9 h-9',
+      size === 'md' && 'w-10 h-10',
+      size === 'lg' && 'w-12 h-12',
+      isDark
+        ? 'bg-tinta border-oro/35 shadow-sm'
+        : 'bg-tinta border-tinta/20 shadow-sm',
+    ]}
+  >
+    <img
+      src="/brand/isotipo.svg"
+      alt=""
+      width="32"
+      height="22"
+      class:list={[
+        'w-auto object-contain',
+        size === 'sm' && 'h-4',
+        size === 'md' && 'h-5',
+        size === 'lg' && 'h-6',
+      ]}
+    />
+  </div>
+  <div class="flex flex-col leading-none">
+    <span
+      class:list={[
+        'font-editorial font-semibold tracking-tight',
+        size === 'sm' && 'text-base',
+        size === 'md' && 'text-lg',
+        size === 'lg' && 'text-xl',
+        isDark ? 'text-papel' : 'text-tinta',
+      ]}
+    >
+      Lex Corporativo
+    </span>
+    {
+      showTagline && (
+        <span
+          class:list={[
+            'mt-1 text-[11px] font-medium uppercase tracking-[0.12em]',
+            isDark ? 'text-oro' : 'text-oro-oscuro',
+          ]}
+        >
+          Sistema de Inteligencia Jurídica
+        </span>
+      )
+    }
+  </div>
+</div>

@@ -1,0 +1,1022 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon, { type IconName } from '../components/Icon.astro';
+import WaitlistForm from '../components/WaitlistForm.astro';
+import {
+  releaseManifest,
+  corpusManifest,
+  formatCount,
+  formatMegabytes,
+  getLawsByArea,
+} from '../lib/manifests';
+import { BYOK_PROVIDER_LABELS, LEGAL_AREA_INFO } from '../lib/legal-areas';
+
+const lawsByArea = getLawsByArea();
+
+const trustPillars: Array<{ title: string; detail: string; icon: IconName }> = [
+  {
+    title: 'Corpus, portafolio y búsqueda locales',
+    detail: 'Bóveda SQLite cifrada (DPAPI) e índice vectorial LanceDB instalados en tu equipo Windows.',
+    icon: 'hard-drive',
+  },
+  {
+    title: `Corpus jurídico gobernado (${corpusManifest.summary.configuredLaws} ordenamientos)`,
+    detail: `${formatCount(corpusManifest.summary.corpusEntries)} disposiciones federales verificadas contra fuentes oficiales (${corpusManifest.corpusVersion}).`,
+    icon: 'book-open',
+  },
+  {
+    title: 'BYOK opcional y visible',
+    detail: 'Opera sin clave en funciones base o conecta tu propia clave de Google Gemini, OpenAI o Anthropic.',
+    icon: 'key-round',
+  },
+  {
+    title: 'Trazabilidad de fuentes y ejecución',
+    detail: 'Citas verificadas contra el corpus o el documento y bitácora local con hashes criptográficos.',
+    icon: 'shield-check',
+  },
+];
+
+const workflowSteps: Array<{
+  step: string;
+  verb: string;
+  moduleName: string;
+  summary: string;
+  withoutAi: string;
+  withByok: string;
+  localPersistence: string;
+  captureBase: string;
+  captureAlt: string;
+}> = [
+  {
+    step: '01',
+    verb: 'Consultar',
+    moduleName: 'Buscador normativo y lector íntegro de leyes',
+    summary:
+      'Recupera artículos del corpus federal instalado por materia (Mercantil, Laboral, Fiscal, Comercio exterior y Aduanal) y consulta el articulado íntegro.',
+    withoutAi:
+      'Búsqueda semántica y léxica local sobre los 16 ordenamientos y lector íntegro de leyes sin conexión a proveedores externos.',
+    withByok:
+      'Añade una correlación explicada entre disposiciones; si el corpus no contiene sustento suficiente, el sistema se abstiene.',
+    localPersistence:
+      'La base normativa e índice LanceDB residen en tu perfil de usuario y responden en milisegundos sin salir del equipo.',
+    captureBase: '/captures/corpus-normativo-1400x900',
+    captureAlt:
+      'Captura real de Lex Corporativo Desktop mostrando el módulo de Leyes y Corpus Normativo con 16 ordenamientos y 7,348 disposiciones.',
+  },
+  {
+    step: '02',
+    verb: 'Revisar',
+    moduleName: 'Auditar documentos (PDF, DOCX, XML CFDI, TXT, Markdown)',
+    summary:
+      'Contrasta contratos, actas, pedimentos o soporte documental de hasta 20 MB contra los ordenamientos seleccionados.',
+    withoutAi:
+      'Revisión básica por reglas: detecta menciones mínimas de la materia, partes y cláusulas numeradas; no interpreta ni valida la legalidad.',
+    withByok:
+      'Revisión con IA cuyas afirmaciones citan FUENTE_ID del corpus o fragmentos del documento, validadas localmente antes de mostrarse.',
+    localPersistence:
+      'Los fragmentos temporales indexados para la revisión se cifran, se eliminan al concluir la auditoría y el archivo temporal se reescribe.',
+    captureBase: '/captures/auditar-documento-1400x900',
+    captureAlt:
+      'Captura real de Lex Corporativo Desktop en la vista Auditar documento, mostrando selección de materias y alcance explícito de revisión básica sin IA.',
+  },
+  {
+    step: '03',
+    verb: 'Redactar',
+    moduleName: 'Redactor asistido y plantillas por materia',
+    summary:
+      'Prepara contratos, estatutos sociales, convenios o escritos corporativos partiendo de plantillas precargadas o de un archivo propio.',
+    withoutAi:
+      'Plantillas precargadas por materia editables directamente sin clave de IA y copia automática de recuperación ante cierre inesperado.',
+    withByok:
+      'Generación y adaptación con IA fundamentada en el corpus que marca explícitamente como [DATO FALTANTE] cualquier elemento no proporcionado.',
+    localPersistence:
+      'La redacción en curso se protege en draft-recovery.bin con cifrado DPAPI de Windows y se limpia al guardar o descartar.',
+    captureBase: '/captures/redactor-plantillas-1400x900',
+    captureAlt:
+      'Captura real de Lex Corporativo Desktop mostrando una plantilla de Acta Constitutiva (SAPI) con campos estructurados y opción de abrir sin IA.',
+  },
+  {
+    step: '04',
+    verb: 'Conservar y exportar',
+    moduleName: 'Portafolio cifrado, exportación y respaldo portátil',
+    summary:
+      'Organiza asuntos, documentos generados e informes de revisión en una bóveda local y exporta entregables listos para revisión final.',
+    withoutAi:
+      'Portafolio cifrado en SQLite, exportación a DOCX y PDF, política de conservación configurable y respaldo portátil cifrado con contraseña.',
+    withByok:
+      'Conserva junto al entregable las citas normativas y el registro de modelo empleado en la bitácora de trazabilidad.',
+    localPersistence:
+      'Todo vive en %APPDATA%\\Lex Corporativo con cifrado DPAPI por usuario; el respaldo portátil usa scrypt + AES-256-GCM.',
+    captureBase: '/captures/portafolio-1400x900',
+    captureAlt:
+      'Captura real de Lex Corporativo Desktop mostrando el Portafolio local dentro del Estudio Jurídico con filtros por documento, revisión y materia.',
+  },
+];
+
+const sixCapabilities: Array<{
+  title: string;
+  description: string;
+  scopeNote: string;
+  icon: IconName;
+}> = [
+  {
+    title: '1. Consulta normativa con fuentes',
+    description:
+      'Localiza disposiciones aplicables en 16 ordenamientos federales con referencia exacta de ley, artículo y fuente oficial verificada.',
+    scopeNote: 'Funciona sin clave de IA · Correlación explicada opcional con BYOK',
+    icon: 'book-open',
+  },
+  {
+    title: '2. Revisión documental con hallazgos',
+    description:
+      'Analiza documentos en PDF, DOCX, XML (CFDI), TXT o Markdown (hasta 20 MB) identificando riesgos, omisiones y sustento normativo.',
+    scopeNote: 'Revisión básica por reglas sin IA · Auditoría fundada con BYOK',
+    icon: 'file-search',
+  },
+  {
+    title: '3. Contratos y documentos desde plantillas',
+    description:
+      'Elabora actas, contratos mercantiles, individuales de trabajo y escritos corporativos marcando [DATO FALTANTE] cuando falta información.',
+    scopeNote: 'Plantillas editables sin IA · Redacción asistida con BYOK',
+    icon: 'file-pen',
+  },
+  {
+    title: '4. Preparación fiscal y aduanera',
+    description:
+      'Revisa materialidad, deducibilidad, CFDI y expedientes de comercio exterior con CFF, LISR, LIVA, RMF 2026, LA, RLA, LIGIE y RGCE integrados.',
+    scopeNote: 'Cruce normativo directo sobre legislación federal vigente en el corpus',
+    icon: 'receipt-text',
+  },
+  {
+    title: '5. Portafolio local y continuidad',
+    description:
+      'Conserva asuntos, revisiones y borradores en una bóveda SQLite cifrada en tu equipo, con retención configurable (permanente, 30 o 90 días).',
+    scopeNote: 'Incluye recuperación de redacción y respaldo portátil cifrado',
+    icon: 'folder-lock',
+  },
+  {
+    title: '6. Exportación y trazabilidad',
+    description:
+      'Genera entregables en DOCX y PDF acompañados de referencias normativas y bitácora técnica de ejecución con hashes, tiempos y modelo utilizado.',
+    scopeNote: 'Validación local que exige citas reales antes de presentar resultados',
+    icon: 'file-check-2',
+  },
+];
+
+const audiences: Array<{
+  audience: string;
+  jobToBeDone: string;
+  quote: string;
+  icon: IconName;
+  areaTag: string;
+}> = [
+  {
+    audience: 'Direcciones jurídicas de empresa',
+    jobToBeDone: 'Control de contratos, revisión documental, portafolio y trazabilidad',
+    quote: 'Trabajo jurídico empresarial, en una estación bajo tu control.',
+    icon: 'building-2',
+    areaTag: 'Gobierno corporativo y control',
+  },
+  {
+    audience: 'Abogados corporativos / mercantil',
+    jobToBeDone: 'Sociedades, títulos de crédito, contratos, actas',
+    quote: 'Consulta, redacta y conserva con fundamentos del corpus.',
+    icon: 'scale',
+    areaTag: 'CCom · LGSM · LGTOC',
+  },
+  {
+    audience: 'Responsables fiscales y cumplimiento',
+    jobToBeDone: 'Materialidad, deducibilidad, IVA, soporte documental, CFDI',
+    quote: 'Prepara la operación con las disposiciones aplicables a la vista.',
+    icon: 'receipt-text',
+    areaTag: 'CFF · LISR · LIVA · RMF 2026',
+  },
+  {
+    audience: 'Comercio exterior y aduanas',
+    jobToBeDone: 'Pedimentos, valor en aduana, regulaciones no arancelarias',
+    quote: 'Revisa expedientes de importación con LA, RLA, RGCE y LIGIE integrados.',
+    icon: 'ship-wheel',
+    areaTag: 'LCE · RLCE · LA · RLA · LIGIE · RGCE',
+  },
+  {
+    audience: 'Recursos humanos y laboral',
+    jobToBeDone: 'Contratos individuales, finiquitos, LFT',
+    quote: 'Fundamenta cada cláusula en la Ley Federal del Trabajo vigente en el corpus.',
+    icon: 'briefcase',
+    areaTag: 'Ley Federal del Trabajo',
+  },
+  {
+    audience: 'Despachos boutique con clientes empresariales',
+    jobToBeDone: 'Operación controlada, sin subir expedientes a una nube',
+    quote: 'Tus expedientes se quedan en tu equipo; la IA sólo ve lo que tú decides enviar.',
+    icon: 'shield-check',
+    areaTag: 'Operación local + BYOK controlado',
+  },
+];
+
+const securityBlocks = [
+  {
+    number: '01',
+    title: 'Proceso principal de Electron y renderer aislado',
+    detail:
+      'Ejecución con sandbox activo, contextIsolation habilitado, nodeIntegration desactivado, canales IPC validados por origen (trusted-ipc.ts) y política CSP estricta que bloquea marcos y scripts externos.',
+  },
+  {
+    number: '02',
+    title: 'Bóveda SQLite cifrada con DPAPI del sistema operativo',
+    detail:
+      'El contenido de tus asuntos, nombres de expediente, nombres de archivo y tu clave de IA se cifran en reposo mediante el subsistema criptográfico de tu usuario de Windows (DPAPI).',
+  },
+  {
+    number: '03',
+    title: 'Base LanceDB local y fragmentos temporales efímeros',
+    detail:
+      'El índice del corpus vive localmente. Al auditar un documento, los fragmentos temporales se cifran al indexarse, se eliminan al terminar la revisión y cualquier residuo mayor a 24 h se purga al arrancar.',
+  },
+  {
+    number: '04',
+    title: 'Qué requiere conexión a internet',
+    detail:
+      'Únicamente las funciones con IA cuando conectas tu clave propia y la consulta de actualizaciones si decides activarla (apagada por defecto y deshabilitada bajo el modo de Privacidad estricta).',
+  },
+  {
+    number: '05',
+    title: 'Qué cambia al activar BYOK (transparencia previa al envío)',
+    detail:
+      'Antes de ejecutar una consulta con IA, la aplicación desglosa qué secciones y cuántos caracteres se enviarán al proveedor elegido (Gemini, OpenAI o Anthropic). Nunca se envían tus archivos originales ni la bóveda.',
+  },
+  {
+    number: '06',
+    title: 'Persistencia controlada y borrado completo',
+    detail:
+      'Los datos residen en %APPDATA%\\Lex Corporativo y el desinstalador los conserva para evitar pérdidas accidentales al actualizar. Puedes eliminar todo desde Configuración → Datos y borrar la carpeta.',
+  },
+];
+---
+
+<BaseLayout>
+  <!-- 1. HERO (§5.1 y §9 Fase 0) -->
+  <section class="relative overflow-hidden bg-tinta text-papel border-b border-tinta-border">
+    <div
+      class="pointer-events-none absolute inset-0 opacity-20"
+      style="background-image: radial-gradient(circle at 20% 15%, rgba(197, 160, 89, 0.22), transparent 45%), radial-gradient(circle at 85% 80%, rgba(30, 58, 95, 0.35), transparent 50%);"
+      aria-hidden="true"
+    ></div>
+
+    <div class="relative mx-auto max-w-7xl px-4 pt-12 pb-16 sm:px-6 lg:px-8 lg:pt-16 lg:pb-24">
+      <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+        <div class="lg:col-span-6">
+          <div class="inline-flex flex-wrap items-center gap-2 rounded-md border border-oro/35 bg-tinta-soft px-3 py-1.5 text-xs font-medium text-oro">
+            <span>Estación jurídica local para Windows x64</span>
+            <span class="text-slate-500" aria-hidden="true">·</span>
+            <span class="text-slate-200">Fase 0: Lista de espera</span>
+          </div>
+
+          <h1 class="mt-6 font-editorial text-3xl font-semibold tracking-tight text-papel sm:text-5xl sm:leading-[1.12]">
+            Trabajo jurídico empresarial, en una estación bajo tu control.
+          </h1>
+
+          <p class="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+            Consulta fundamentos, revisa documentos, redacta entregables y conserva tu portafolio desde una aplicación instalada para equipos legales en México.
+          </p>
+
+          <!-- Materias soportadas (leídas de LEGAL_AREA_INFO) -->
+          <div class="mt-6 flex flex-wrap items-center gap-2" aria-label="Materias jurídicas integradas">
+            {
+              Object.values(LEGAL_AREA_INFO).map((area) => (
+                <span class="inline-flex items-center gap-2 rounded-md border border-slate-700/80 bg-tinta-soft/90 px-2.5 py-1 text-xs font-medium text-slate-200">
+                  <span class:list={['h-2 w-2 rounded-full', area.dot]} aria-hidden="true" />
+                  {area.shortLabel}
+                </span>
+              ))
+            }
+          </div>
+
+          <div class="mt-8 flex flex-col gap-3.5 sm:flex-row sm:items-center">
+            <a
+              href="#lista-de-espera"
+              class="inline-flex items-center justify-center gap-2 rounded-md bg-oro px-6 py-3.5 text-sm font-semibold text-tinta shadow-sm transition-colors hover:bg-[#d3b06a]"
+            >
+              <span>Unirse a la lista de espera</span>
+              <Icon name="arrow-right" class="h-4 w-4" />
+            </a>
+            <a
+              href="#flujo"
+              class="inline-flex items-center justify-center gap-2 rounded-md border border-slate-700 bg-tinta-soft px-5 py-3.5 text-sm font-semibold text-papel transition-colors hover:border-oro/60 hover:text-oro"
+            >
+              <span>Ver el flujo de trabajo</span>
+            </a>
+          </div>
+
+          <dl class="mt-8 grid grid-cols-3 gap-4 border-t border-slate-800 pt-6 text-xs text-slate-300">
+            <div>
+              <dt class="text-slate-400">Plataforma</dt>
+              <dd class="mt-1 font-semibold text-papel">{releaseManifest.requirements.os}</dd>
+            </div>
+            <div>
+              <dt class="text-slate-400">Corpus local integrado</dt>
+              <dd class="mt-1 font-semibold text-papel">
+                {corpusManifest.summary.configuredLaws} leyes · {formatCount(corpusManifest.summary.corpusEntries)} disp.
+              </dd>
+            </div>
+            <div>
+              <dt class="text-slate-400">Instalación</dt>
+              <dd class="mt-1 font-semibold text-papel">Por usuario · Sin admin</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Captura real del producto a 1400 × 900 con selector de vistas reales -->
+        <div class="lg:col-span-6">
+          <div class="rounded-xl border border-slate-700/80 bg-tinta-soft p-2 shadow-2xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-3 py-2">
+              <div class="flex items-center gap-2">
+                <span class="h-2.5 w-2.5 rounded-full bg-slate-600" aria-hidden="true"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-slate-600" aria-hidden="true"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-oro/80" aria-hidden="true"></span>
+                <span class="ml-2 text-xs font-medium text-slate-300">
+                  Lex Corporativo Desktop · Capturas reales (1400 × 900)
+                </span>
+              </div>
+              <span class="font-mono text-[11px] text-oro">
+                {releaseManifest.version}
+              </span>
+            </div>
+
+            <!-- Pestañas para explorar las capturas reales de la aplicación -->
+            <div
+              class="flex flex-wrap gap-1 bg-tinta/70 px-2 pt-2"
+              role="tablist"
+              aria-label="Vistas reales de Lex Corporativo Desktop"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected="true"
+                aria-controls="hero-panel-corpus"
+                id="hero-tab-corpus"
+                data-hero-tab="corpus"
+                class="hero-tab-btn rounded-t-md border-b-2 border-oro bg-tinta-soft px-3 py-1.5 text-xs font-semibold text-papel transition-colors"
+              >
+                Corpus ({corpusManifest.summary.configuredLaws} leyes)
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="hero-panel-auditar"
+                id="hero-tab-auditar"
+                data-hero-tab="auditar"
+                class="hero-tab-btn rounded-t-md border-b-2 border-transparent px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-papel transition-colors"
+              >
+                Auditar documento
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="hero-panel-redactor"
+                id="hero-tab-redactor"
+                data-hero-tab="redactor"
+                class="hero-tab-btn rounded-t-md border-b-2 border-transparent px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-papel transition-colors"
+              >
+                Plantillas y Redactor
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="hero-panel-privacidad"
+                id="hero-tab-privacidad"
+                data-hero-tab="privacidad"
+                class="hero-tab-btn rounded-t-md border-b-2 border-transparent px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-papel transition-colors"
+              >
+                Datos y privacidad
+              </button>
+            </div>
+
+            <!-- Imagen LCP principal (fetchpriority="high", sin loading="lazy") -->
+            <div id="hero-panel-corpus" role="tabpanel" aria-labelledby="hero-tab-corpus" data-hero-panel="corpus">
+              <picture>
+                <source srcset="/captures/corpus-normativo-1400x900.avif" type="image/avif" />
+                <source srcset="/captures/corpus-normativo-1400x900.webp" type="image/webp" />
+                <img
+                  src="/captures/corpus-normativo-1400x900.png"
+                  alt="Captura real de Lex Corporativo Desktop mostrando el inventario del Corpus Normativo con 16 ordenamientos y 7,348 disposiciones verificadas."
+                  width="1400"
+                  height="900"
+                  fetchpriority="high"
+                  decoding="async"
+                  class="w-full h-auto rounded-b-lg border border-slate-800 bg-papel"
+                />
+              </picture>
+            </div>
+
+            <!-- Vistas secundarias ocultas inicialmente: fetchpriority="low" y loading="lazy" -->
+            <div
+              id="hero-panel-auditar"
+              role="tabpanel"
+              aria-labelledby="hero-tab-auditar"
+              data-hero-panel="auditar"
+              class="hidden"
+            >
+              <picture>
+                <source srcset="/captures/auditar-documento-1400x900.avif" type="image/avif" />
+                <source srcset="/captures/auditar-documento-1400x900.webp" type="image/webp" />
+                <img
+                  src="/captures/auditar-documento-1400x900.png"
+                  alt="Captura real de Lex Corporativo Desktop en la vista Auditar documento, mostrando revisión básica sin IA y selección por materia."
+                  width="1400"
+                  height="900"
+                  fetchpriority="low"
+                  loading="lazy"
+                  decoding="async"
+                  class="w-full h-auto rounded-b-lg border border-slate-800 bg-papel"
+                />
+              </picture>
+            </div>
+
+            <div
+              id="hero-panel-redactor"
+              role="tabpanel"
+              aria-labelledby="hero-tab-redactor"
+              data-hero-panel="redactor"
+              class="hidden"
+            >
+              <picture>
+                <source srcset="/captures/redactor-plantillas-1400x900.avif" type="image/avif" />
+                <source srcset="/captures/redactor-plantillas-1400x900.webp" type="image/webp" />
+                <img
+                  src="/captures/redactor-plantillas-1400x900.png"
+                  alt="Captura real de Lex Corporativo Desktop mostrando una plantilla mercantil de Acta Constitutiva SAPI editable sin IA o personalizable con IA."
+                  width="1400"
+                  height="900"
+                  fetchpriority="low"
+                  loading="lazy"
+                  decoding="async"
+                  class="w-full h-auto rounded-b-lg border border-slate-800 bg-papel"
+                />
+              </picture>
+            </div>
+
+            <div
+              id="hero-panel-privacidad"
+              role="tabpanel"
+              aria-labelledby="hero-tab-privacidad"
+              data-hero-panel="privacidad"
+              class="hidden"
+            >
+              <picture>
+                <source srcset="/captures/datos-privacidad-1400x900.avif" type="image/avif" />
+                <source srcset="/captures/datos-privacidad-1400x900.webp" type="image/webp" />
+                <img
+                  src="/captures/datos-privacidad-1400x900.png"
+                  alt="Captura real de Lex Corporativo Desktop en Configuración de Datos y Privacidad, mostrando Privacidad estricta y estado de componentes locales."
+                  width="1400"
+                  height="900"
+                  fetchpriority="low"
+                  loading="lazy"
+                  decoding="async"
+                  class="w-full h-auto rounded-b-lg border border-slate-800 bg-papel"
+                />
+              </picture>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. FRANJA DE CONFIANZA (§5.1 punto 3) -->
+  <section aria-label="Afirmaciones verificables de arquitectura" class="border-b border-slate-200 bg-papel">
+    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          trustPillars.map((pillar) => (
+            <div class="flex items-start gap-3.5 rounded-lg border border-slate-200/90 bg-operativo/60 p-4">
+              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-tinta text-oro">
+                <Icon name={pillar.icon} class="h-4 w-4" />
+              </div>
+              <div>
+                <h2 class="text-sm font-semibold text-tinta">{pillar.title}</h2>
+                <p class="mt-1 text-xs leading-relaxed text-secundario">{pillar.detail}</p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. FLUJO DE VALOR: CONSULTAR → REVISAR → REDACTAR → CONSERVAR Y EXPORTAR (§5.1 punto 4 y §5.2) -->
+  <section id="flujo" class="scroll-mt-20 border-b border-slate-200 bg-operativo py-16 sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl">
+        <span class="text-xs font-semibold uppercase tracking-wider text-oro-oscuro">
+          Flujo continuo en una sola estación
+        </span>
+        <h2 class="mt-2 font-editorial text-3xl font-semibold text-tinta sm:text-4xl">
+          Consultar → Revisar → Redactar → Conservar y exportar
+        </h2>
+        <p class="mt-4 text-base leading-relaxed text-secundario">
+          Cada etapa opera sobre la misma base normativa local y deja claro qué funciones trabajan sin clave de IA, qué añade tu proveedor BYOK y qué información permanece en tu computadora.
+        </p>
+      </div>
+
+      <div class="mt-12 space-y-12">
+        {
+          workflowSteps.map((item, idx) => (
+            <article class="grid grid-cols-1 items-center gap-8 rounded-xl border border-slate-200 bg-papel p-6 shadow-card lg:grid-cols-12 lg:p-8">
+              <div class:list={['lg:col-span-6', idx % 2 === 1 && 'lg:order-2']}>
+                <div class="flex items-center gap-3">
+                  <span class="inline-flex h-8 w-8 items-center justify-center rounded-md bg-tinta font-mono text-xs font-semibold text-oro">
+                    {item.step}
+                  </span>
+                  <span class="text-xs font-semibold uppercase tracking-wider text-oro-oscuro">
+                    Paso {item.step} · {item.verb}
+                  </span>
+                </div>
+
+                <h3 class="mt-3 font-editorial text-2xl font-semibold text-tinta">
+                  {item.moduleName}
+                </h3>
+                <p class="mt-2.5 text-sm leading-relaxed text-secundario">
+                  {item.summary}
+                </p>
+
+                <dl class="mt-5 space-y-3 border-t border-slate-100 pt-4 text-xs">
+                  <div class="rounded-md border border-slate-200 bg-operativo p-3">
+                    <dt class="font-semibold text-tinta">Qué funciona sin clave de IA</dt>
+                    <dd class="mt-1 leading-relaxed text-secundario">{item.withoutAi}</dd>
+                  </div>
+                  <div class="rounded-md border border-oro/40 bg-oro-suave/50 p-3">
+                    <dt class="font-semibold text-tinta">Qué añade con clave propia (BYOK)</dt>
+                    <dd class="mt-1 leading-relaxed text-secundario">{item.withByok}</dd>
+                  </div>
+                  <div class="flex items-start gap-2 pt-1 text-secundario">
+                    <Icon name="lock" class="h-4 w-4 text-tinta shrink-0 mt-0.5" />
+                    <div>
+                      <span class="font-semibold text-tinta">Qué permanece en el equipo: </span>
+                      <span>{item.localPersistence}</span>
+                    </div>
+                  </div>
+                </dl>
+              </div>
+
+              <div class:list={['lg:col-span-6', idx % 2 === 1 && 'lg:order-1']}>
+                <div class="overflow-hidden rounded-lg border border-slate-200 bg-tinta p-1.5 shadow-card">
+                  <picture>
+                    <source srcset={`${item.captureBase}.avif`} type="image/avif" />
+                    <source srcset={`${item.captureBase}.webp`} type="image/webp" />
+                    <img
+                      src={`${item.captureBase}.png`}
+                      alt={item.captureAlt}
+                      width="1400"
+                      height="900"
+                      loading="lazy"
+                      decoding="async"
+                      class="w-full h-auto rounded-md bg-papel"
+                    />
+                  </picture>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SEIS CAPACIDADES POR RESULTADO (§5.1 punto 5 y §9 Fase 0) -->
+  <section id="capacidades" class="scroll-mt-20 border-b border-slate-200 bg-papel py-16 sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl">
+        <span class="text-xs font-semibold uppercase tracking-wider text-oro-oscuro">
+          Resultados concretos de trabajo
+        </span>
+        <h2 class="mt-2 font-editorial text-3xl font-semibold text-tinta sm:text-4xl">
+          Seis capacidades diseñadas para producir entregables verificables
+        </h2>
+        <p class="mt-4 text-base leading-relaxed text-secundario">
+          La estación prioriza evidencia cercana a la conclusión: artículos citados, límites visibles y control sobre el portafolio.
+        </p>
+      </div>
+
+      <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {
+          sixCapabilities.map((cap) => (
+            <div class="flex flex-col justify-between rounded-xl border border-slate-200 bg-operativo/60 p-6 shadow-card transition-colors hover:border-oro/60">
+              <div>
+                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-tinta text-oro">
+                  <Icon name={cap.icon} class="h-5 w-5" />
+                </div>
+                <h3 class="mt-4 font-editorial text-xl font-semibold text-tinta">
+                  {cap.title}
+                </h3>
+                <p class="mt-2.5 text-sm leading-relaxed text-secundario">
+                  {cap.description}
+                </p>
+              </div>
+              <div class="mt-5 border-t border-slate-200/80 pt-3">
+                <p class="text-xs font-medium text-tinta">{cap.scopeNote}</p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. INVENTARIO DEL CORPUS JURÍDICO GOBERNADO (§2 y §5.6, leído de corpus-manifest.json) -->
+  <section id="corpus" class="scroll-mt-20 border-b border-slate-200 bg-operativo py-16 sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div class="max-w-3xl">
+          <span class="text-xs font-semibold uppercase tracking-wider text-oro-oscuro">
+            Inventario normativo leído del manifiesto oficial
+          </span>
+          <h2 class="mt-2 font-editorial text-3xl font-semibold text-tinta sm:text-4xl">
+            {corpusManifest.summary.configuredLaws} ordenamientos federales · {formatCount(corpusManifest.summary.corpusEntries)} disposiciones
+          </h2>
+          <p class="mt-3 text-base leading-relaxed text-secundario">
+            El instalador incluye la base normativa verificada contra fuentes oficiales de la Cámara de Diputados y del Servicio de Administración Tributaria (SAT), lista para consulta local desde la primera apertura.
+          </p>
+        </div>
+
+        <div class="rounded-lg border border-slate-200 bg-papel px-4 py-3 text-xs text-secundario shadow-card">
+          <div>
+            <span class="font-semibold text-tinta">Versión del corpus:</span>{' '}
+            <code class="font-mono text-tinta">{corpusManifest.corpusVersion}</code>
+          </div>
+          <div class="mt-1">
+            <span class="font-semibold text-tinta">Fecha de corte:</span>{' '}
+            <span>{releaseManifest.corpus.cutoffDate}</span>
+            <span class="mx-1.5 text-slate-300">|</span>
+            <span class="font-semibold text-tinta">Jurisdicción:</span>{' '}
+            <span>{corpusManifest.jurisdiction}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-10 space-y-6">
+        {
+          lawsByArea.map(({ area, laws, totalProvisions }) => (
+            <div class="rounded-xl border border-slate-200 bg-papel p-6 shadow-card">
+              <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                <div class="flex items-center gap-3">
+                  <span
+                    class:list={[
+                      'inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold',
+                      area.tag,
+                    ]}
+                  >
+                    <span class:list={['h-2 w-2 rounded-full', area.dot]} aria-hidden="true" />
+                    {area.label}
+                  </span>
+                  <span class="text-xs text-secundario">
+                    {laws.length} {laws.length === 1 ? 'ordenamiento' : 'ordenamientos'}
+                  </span>
+                </div>
+                <span class="font-mono text-xs font-semibold text-tinta">
+                  {formatCount(totalProvisions)} disposiciones indexadas
+                </span>
+              </div>
+
+              <div class="mt-4 overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead>
+                    <tr class="border-b border-slate-100 text-secundario">
+                      <th class="py-2 pr-4 font-semibold">Código</th>
+                      <th class="py-2 pr-4 font-semibold">Ordenamiento</th>
+                      <th class="py-2 pr-4 font-semibold">Fuente oficial</th>
+                      <th class="py-2 pr-4 font-semibold">Verificación</th>
+                      <th class="py-2 text-right font-semibold">Disposiciones</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    {laws.map((law) => (
+                      <tr class="hover:bg-operativo/60">
+                        <td class="py-2.5 pr-4 font-mono font-semibold text-tinta">{law.code}</td>
+                        <td class="py-2.5 pr-4 font-medium text-tinta">{law.name}</td>
+                        <td class="py-2.5 pr-4 text-secundario">{law.source.authority}</td>
+                        <td class="py-2.5 pr-4 font-mono text-secundario">{law.source.officialLastCheckedAt}</td>
+                        <td class="py-2.5 text-right font-mono font-medium text-tinta">
+                          {formatCount(law.structure.entries)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. AUDIENCIAS Y PROPUESTA DE VALOR + QUÉ NO ES EL PRODUCTO (§3) -->
+  <section id="equipos" class="scroll-mt-20 border-b border-slate-200 bg-papel py-16 sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl">
+        <span class="text-xs font-semibold uppercase tracking-wider text-oro-oscuro">
+          Para quién está diseñado
+        </span>
+        <h2 class="mt-2 font-editorial text-3xl font-semibold text-tinta sm:text-4xl">
+          Equipos legales, corporativos, fiscales y de cumplimiento en México
+        </h2>
+        <p class="mt-4 text-base leading-relaxed text-secundario">
+          Promesa principal: <strong class="font-semibold text-tinta">Trabajo jurídico asistido, verificable y bajo control del equipo legal.</strong>
+        </p>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {
+          audiences.map((item) => (
+            <div class="flex flex-col justify-between rounded-xl border border-slate-200 bg-operativo/50 p-6 shadow-card">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex rounded-md border border-slate-200 bg-papel px-2.5 py-1 text-xs font-medium text-secundario">
+                    {item.areaTag}
+                  </span>
+                  <Icon name={item.icon} class="h-5 w-5 text-oro-oscuro" />
+                </div>
+                <h3 class="mt-4 font-editorial text-xl font-semibold text-tinta">
+                  {item.audience}
+                </h3>
+                <p class="mt-2 text-xs font-medium text-secundario">
+                  Trabajo que resuelve: {item.jobToBeDone}
+                </p>
+              </div>
+              <blockquote class="mt-5 border-l-2 border-oro pl-3.5 font-editorial text-sm italic text-tinta">
+                “{item.quote}”
+              </blockquote>
+            </div>
+          ))
+        }
+      </div>
+
+      <!-- Delimitación honesta (§3 línea 86) -->
+      <div class="mt-12 rounded-xl border border-slate-200 bg-tinta p-6 text-papel sm:p-8">
+        <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+          <div class="lg:col-span-5">
+            <span class="text-xs font-semibold uppercase tracking-wider text-oro">
+              Alcance profesional y límites explícitos
+            </span>
+            <h3 class="mt-2 font-editorial text-2xl font-semibold text-papel">
+              Lo que Lex Corporativo no es
+            </h3>
+            <p class="mt-3 text-sm leading-relaxed text-slate-300">
+              Explicamos los límites técnicos sin ambigüedades para que direcciones jurídicas y áreas de cumplimiento evalúen la herramienta con criterio real.
+            </p>
+          </div>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
+            <div class="flex items-start gap-3 rounded-lg border border-slate-800 bg-tinta-soft p-4">
+              <Icon name="x-circle" class="h-5 w-5 text-oro shrink-0 mt-0.5" />
+              <div class="text-xs leading-relaxed text-slate-300">
+                <strong class="block font-semibold text-papel">No es un SaaS en la nube</strong>
+                No exige subir tus expedientes ni tu portafolio a servidores externos para poder consultar leyes o conservar asuntos.
+              </div>
+            </div>
+            <div class="flex items-start gap-3 rounded-lg border border-slate-800 bg-tinta-soft p-4">
+              <Icon name="x-circle" class="h-5 w-5 text-oro shrink-0 mt-0.5" />
+              <div class="text-xs leading-relaxed text-slate-300">
+                <strong class="block font-semibold text-papel">No es un chatbot genérico</strong>
+                En funciones con IA, cada afirmación debe citar fuentes del corpus o del documento; si no existe sustento verificable, se repara o se bloquea.
+              </div>
+            </div>
+            <div class="flex items-start gap-3 rounded-lg border border-slate-800 bg-tinta-soft p-4">
+              <Icon name="x-circle" class="h-5 w-5 text-oro shrink-0 mt-0.5" />
+              <div class="text-xs leading-relaxed text-slate-300">
+                <strong class="block font-semibold text-papel">No sustituye al abogado</strong>
+                Las salidas son borradores e insumos de trabajo que requieren revisión profesional y no constituyen asesoría jurídica ni un dictamen.
+              </div>
+            </div>
+            <div class="flex items-start gap-3 rounded-lg border border-slate-800 bg-tinta-soft p-4">
+              <Icon name="x-circle" class="h-5 w-5 text-oro shrink-0 mt-0.5" />
+              <div class="text-xs leading-relaxed text-slate-300">
+                <strong class="block font-semibold text-papel">Sin telemetría oculta</strong>
+                La aplicación de escritorio no recopila telemetría de uso ni envía textos en segundo plano; las actualizaciones automáticas vienen apagadas por defecto.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. SEGURIDAD, PRIVACIDAD, BYOK Y REQUISITOS DEL EQUIPO (§2 y §5.3) -->
+  <section id="privacidad-arquitectura" class="scroll-mt-20 border-b border-slate-200 bg-operativo py-16 sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl">
+        <span class="text-xs font-semibold uppercase tracking-wider text-oro-oscuro">
+          Arquitectura verificada por ingeniería
+        </span>
+        <h2 class="mt-2 font-editorial text-3xl font-semibold text-tinta sm:text-4xl">
+          Cómo protege y procesa la información tu estación local
+        </h2>
+        <p class="mt-4 text-base leading-relaxed text-secundario">
+          Sin promesas absolutas ni cajas negras: detallamos exactamente qué archivos residen en tu equipo Windows, cómo se cifran y qué fragmentos salen únicamente cuando decides ejecutar una operación con tu propia clave de IA (BYOK).
+        </p>
+      </div>
+
+      <!-- 6 bloques del diagrama de arquitectura (§5.3) -->
+      <div class="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {
+          securityBlocks.map((block) => (
+            <div class="rounded-xl border border-slate-200 bg-papel p-6 shadow-card">
+              <span class="font-mono text-xs font-semibold text-oro-oscuro">
+                BLOQUE {block.number}
+              </span>
+              <h3 class="mt-2 font-editorial text-lg font-semibold text-tinta">
+                {block.title}
+              </h3>
+              <p class="mt-2 text-xs leading-relaxed text-secundario">
+                {block.detail}
+              </p>
+            </div>
+          ))
+        }
+      </div>
+
+      <!-- Tabla de almacenamiento local (%APPDATA%\Lex Corporativo) y Proveedores BYOK -->
+      <div class="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div class="rounded-xl border border-slate-200 bg-papel p-6 shadow-card lg:col-span-7">
+          <h3 class="font-editorial text-xl font-semibold text-tinta">
+            Qué vive en tu perfil de Windows (<code class="font-mono text-sm">%APPDATA%\Lex Corporativo</code>)
+          </h3>
+          <p class="mt-1.5 text-xs text-secundario">
+            Inventario real de archivos locales y su mecanismo de protección en reposo.
+          </p>
+
+          <div class="mt-4 overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-secundario">
+                  <th class="py-2 pr-3 font-semibold">Ruta local</th>
+                  <th class="py-2 pr-3 font-semibold">Contenido</th>
+                  <th class="py-2 font-semibold">Protección</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr>
+                  <td class="py-2.5 pr-3 font-mono font-medium text-tinta">CaseVault\vault.db</td>
+                  <td class="py-2.5 pr-3 text-secundario">Portafolio: asuntos, documentos, análisis y borradores</td>
+                  <td class="py-2.5 text-tinta">Cifrado con DPAPI del usuario de Windows</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-3 font-mono font-medium text-tinta">byok-settings.json</td>
+                  <td class="py-2.5 pr-3 text-secundario">Preferencias de estación y clave de IA</td>
+                  <td class="py-2.5 text-tinta">Clave cifrada con DPAPI; ilegible desde otra cuenta</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-3 font-mono font-medium text-tinta">draft-recovery.bin</td>
+                  <td class="py-2.5 pr-3 text-secundario">Respaldo temporal de redacción en curso</td>
+                  <td class="py-2.5 text-tinta">Cifrado con DPAPI; se elimina al guardar o descartar</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-3 font-mono font-medium text-tinta">lance_data\</td>
+                  <td class="py-2.5 pr-3 text-secundario">Índice del corpus y fragmentos temporales de auditoría</td>
+                  <td class="py-2.5 text-tinta">Fragmentos cifrados, borrados y reescritos tras cada revisión</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-3 font-mono font-medium text-tinta">logs\trace_ledger.jsonl</td>
+                  <td class="py-2.5 pr-3 text-secundario">Bitácora de trazabilidad (hashes, modelo, tiempos)</td>
+                  <td class="py-2.5 text-tinta">Sanitizada; no almacena texto de documentos ni claves</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="flex flex-col justify-between rounded-xl border border-slate-200 bg-papel p-6 shadow-card lg:col-span-5">
+          <div>
+            <h3 class="font-editorial text-xl font-semibold text-tinta">
+              Proveedores BYOK compatibles y requisitos del equipo
+            </h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-secundario">
+              El consumo de tokens se contrata directamente con el proveedor de IA que elijas. La clave se guarda cifrada localmente.
+            </p>
+
+            <div class="mt-4 space-y-2.5">
+              {
+                releaseManifest.byokProviders.map((providerKey) => {
+                  const provider = BYOK_PROVIDER_LABELS[providerKey];
+                  return (
+                    <div class="flex items-center justify-between rounded-md border border-slate-200 bg-operativo px-3.5 py-2.5 text-xs">
+                      <div>
+                        <span class="font-semibold text-tinta">{provider.name}</span>
+                        <span class="ml-1.5 text-secundario">({provider.consoleName})</span>
+                      </div>
+                      <code class="rounded bg-papel px-2 py-0.5 font-mono text-[11px] text-tinta border border-slate-200">
+                        {provider.defaultModel}
+                      </code>
+                    </div>
+                  );
+                })
+              }
+            </div>
+          </div>
+
+          <div class="mt-6 border-t border-slate-200 pt-4">
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-tinta">
+              Requisitos del sistema (leídos del manifiesto)
+            </h4>
+            <dl class="mt-3 grid grid-cols-2 gap-3 text-xs">
+              <div class="rounded-md bg-operativo p-2.5">
+                <dt class="text-secundario">Sistema operativo</dt>
+                <dd class="mt-0.5 font-semibold text-tinta">{releaseManifest.requirements.os}</dd>
+              </div>
+              <div class="rounded-md bg-operativo p-2.5">
+                <dt class="text-secundario">Arquitectura y permisos</dt>
+                <dd class="mt-0.5 font-semibold text-tinta">{releaseManifest.requirements.arch} · Sin admin</dd>
+              </div>
+              <div class="rounded-md bg-operativo p-2.5">
+                <dt class="text-secundario">Memoria recomendada</dt>
+                <dd class="mt-0.5 font-semibold text-tinta">{releaseManifest.requirements.ramGb} GB RAM</dd>
+              </div>
+              <div class="rounded-md bg-operativo p-2.5">
+                <dt class="text-secundario">Espacio en disco</dt>
+                <dd class="mt-0.5 font-semibold text-tinta">
+                  {releaseManifest.requirements.diskGb} GB libres (instalador ≈ {formatMegabytes(releaseManifest.installer.bytes)})
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. LISTA DE ESPERA (§9 Fase 0) -->
+  <section id="lista-de-espera" class="scroll-mt-20 bg-tinta py-16 text-papel sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
+        <div class="lg:col-span-5">
+          <span class="inline-flex items-center gap-2 rounded-md border border-oro/40 bg-tinta-soft px-3 py-1 text-xs font-semibold text-oro">
+            Apertura comercial Fase 1 en preparación
+          </span>
+          <h2 class="mt-4 font-editorial text-3xl font-semibold text-papel sm:text-4xl">
+            Únete a la lista de espera de Lex Corporativo Desktop
+          </h2>
+          <p class="mt-4 text-sm leading-relaxed text-slate-300">
+            El sitio comercial abrirá la venta de licencias por estación y la descarga pública únicamente cuando el instalador comercial cuente con certificado de firma de código activo y manifiesto de release verificable.
+          </p>
+
+          <ul class="mt-6 space-y-3.5 text-xs text-slate-300">
+            <li class="flex items-start gap-3">
+              <Icon name="check-circle" class="h-4 w-4 text-oro shrink-0 mt-0.5" />
+              <span>
+                <strong class="text-papel">Licencia por estación (equipo):</strong> modelo comercial transparente en MXN con IVA desglosado y emisión de CFDI 4.0, sin cobros por consumo de tokens.
+              </span>
+            </li>
+            <li class="flex items-start gap-3">
+              <Icon name="check-circle" class="h-4 w-4 text-oro shrink-0 mt-0.5" />
+              <span>
+                <strong class="text-papel">Instalador firmado y verificable:</strong> publicación con huella de certificado Authenticode y verificación <code class="font-mono text-oro">Get-FileHash -Algorithm SHA256</code>.
+              </span>
+            </li>
+            <li class="flex items-start gap-3">
+              <Icon name="check-circle" class="h-4 w-4 text-oro shrink-0 mt-0.5" />
+              <span>
+                <strong class="text-papel">Privacidad en el registro:</strong> tus datos se tratan conforme a la LFPDPPP. Consulta nuestro <a href="/privacidad" class="text-oro underline underline-offset-2 hover:text-papel">Aviso de Privacidad integral</a>.
+              </span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="lg:col-span-7">
+          <WaitlistForm />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const tabButtons = document.querySelectorAll<HTMLButtonElement>('[data-hero-tab]');
+    const tabPanels = document.querySelectorAll<HTMLElement>('[data-hero-panel]');
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-hero-tab');
+        if (!target) return;
+
+        tabButtons.forEach((b) => {
+          const isActive = b.getAttribute('data-hero-tab') === target;
+          b.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          b.classList.toggle('border-oro', isActive);
+          b.classList.toggle('bg-tinta-soft', isActive);
+          b.classList.toggle('text-papel', isActive);
+          b.classList.toggle('font-semibold', isActive);
+          b.classList.toggle('border-transparent', !isActive);
+          b.classList.toggle('text-slate-300', !isActive);
+        });
+
+        tabPanels.forEach((panel) => {
+          const isMatch = panel.getAttribute('data-hero-panel') === target;
+          panel.classList.toggle('hidden', !isMatch);
+        });
+      });
+    });
+  </script>
+</BaseLayout>

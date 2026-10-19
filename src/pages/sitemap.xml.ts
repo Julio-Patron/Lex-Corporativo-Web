@@ -1,0 +1,30 @@
+import type { APIRoute } from 'astro';
+
+export const GET: APIRoute = ({ site }) => {
+  const baseUrl = site?.toString().replace(/\/$/, '') ?? 'https://lexcorporativo.mx';
+  const lastMod = '2026-10-19';
+  const pages = [
+    { path: '/', priority: '1.0' },
+    { path: '/privacidad', priority: '0.7' },
+  ];
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${pages
+  .map(
+    (p) => `  <url>
+    <loc>${baseUrl}${p.path === '/' ? '' : p.path}</loc>
+    <lastmod>${lastMod}</lastmod>
+    <priority>${p.priority}</priority>
+  </url>`
+  )
+  .join('\n')}
+</urlset>
+`;
+
+  return new Response(xml, {
+    headers: {
+      'Content-Type': 'application/xml; charset=utf-8',
+    },
+  });
+};

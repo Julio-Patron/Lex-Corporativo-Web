@@ -1,0 +1,211 @@
+---
+import '../styles/global.css';
+import BrandMark from '../components/BrandMark.astro';
+import { releaseManifest, corpusManifest, formatCount } from '../lib/manifests';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+}
+
+const {
+  title = 'Lex Corporativo Desktop — Estación jurídica local para equipos legales en México',
+  description = 'Consulta fundamentos, revisa documentos, redacta entregables y conserva tu portafolio desde una aplicación instalada para equipos legales en México. Lista de espera abierta.',
+  canonicalPath = Astro.url.pathname,
+} = Astro.props;
+
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? 'https://lexcorporativo.mx';
+const canonicalUrl = `${siteUrl}${canonicalPath === '/' ? '' : canonicalPath}`;
+const ogImageUrl = `${siteUrl}/brand/og-image.png`;
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      name: 'Lex Corporativo',
+      url: siteUrl,
+      logo: `${siteUrl}/brand/isotipo.svg`,
+      description: 'Sistema de Inteligencia Jurídica — Estación jurídica local para trabajo legal empresarial en México.',
+    },
+    {
+      '@type': 'SoftwareApplication',
+      name: 'Lex Corporativo Desktop',
+      operatingSystem: `${releaseManifest.requirements.os} (${releaseManifest.requirements.arch})`,
+      applicationCategory: 'BusinessApplication',
+      inLanguage: 'es-MX',
+      softwareVersion: releaseManifest.version,
+      description,
+      featureList: [
+        `Corpus jurídico federal mexicano integrado (${corpusManifest.summary.configuredLaws} ordenamientos, ${formatCount(corpusManifest.summary.corpusEntries)} disposiciones)`,
+        'Buscador normativo y lector íntegro de leyes sin clave de IA',
+        'Auditoría documental por reglas locales o con IA (BYOK: Google Gemini, OpenAI, Anthropic)',
+        'Redactor asistido y plantillas editables con exportación a DOCX y PDF',
+        'Portafolio local cifrado con DPAPI y respaldo portátil cifrado (scrypt + AES-256-GCM)',
+      ],
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- Favicon vectorial -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Precarga de tipografías variables autoalojadas (OFL) para optimizar LCP y evitar CLS -->
+    <link
+      rel="preload"
+      href="/fonts/manrope-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/petrona-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <!-- OpenGraph / Social -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:site_name" content="Lex Corporativo" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Lex Corporativo — Sistema de Inteligencia Jurídica" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <!-- Datos estructurados Schema.org -->
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  </head>
+  <body class="min-h-screen flex flex-col bg-operativo text-tinta selection:bg-oro/25 selection:text-tinta">
+    <!-- Enlace de salto accesible (WCAG 2.2 AA) -->
+    <a
+      href="#contenido-principal"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-tinta focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-oro focus:shadow-lg"
+    >
+      Saltar al contenido principal
+    </a>
+
+    <!-- Barra de navegación sobria y estable (§6 Componentes, adaptada a Fase 0: sin precios ni descarga pública) -->
+    <header class="sticky top-0 z-40 border-b border-tinta-border bg-tinta/95 backdrop-blur-md">
+      <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+        <a href="/" class="rounded-md focus-visible:outline-oro" aria-label="Lex Corporativo — Inicio">
+          <BrandMark variant="dark-surface" showTagline={true} size="md" />
+        </a>
+
+        <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+          <a href="/#flujo" class="transition-colors hover:text-oro">Flujo de trabajo</a>
+          <a href="/#capacidades" class="transition-colors hover:text-oro">Seis capacidades</a>
+          <a href="/#corpus" class="transition-colors hover:text-oro">Corpus ({corpusManifest.summary.configuredLaws} leyes)</a>
+          <a href="/#equipos" class="transition-colors hover:text-oro">Para quién es</a>
+          <a href="/#privacidad-arquitectura" class="transition-colors hover:text-oro">Privacidad y control</a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <span class="hidden lg:inline-flex items-center gap-2 rounded-md border border-slate-700 bg-tinta-soft px-2.5 py-1 text-xs font-medium text-slate-300">
+            <span class="h-1.5 w-1.5 rounded-full bg-oro" aria-hidden="true"></span>
+            Fase 0 · Lista de espera
+          </span>
+          <a
+            href="/#lista-de-espera"
+            class="inline-flex items-center justify-center rounded-md bg-oro px-4 py-2 text-sm font-semibold text-tinta transition-colors hover:bg-[#d3b06a]"
+          >
+            Unirse a la lista de espera
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="contenido-principal" class="flex-1">
+      <slot />
+    </main>
+
+    <!-- Pie institucional (§6 Componentes y §9 Fase 0) -->
+    <footer class="border-t border-tinta-border bg-tinta text-slate-300">
+      <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
+          <div class="lg:col-span-5">
+            <BrandMark variant="dark-surface" showTagline={true} size="md" />
+            <p class="mt-4 max-w-md text-sm leading-relaxed text-slate-400">
+              Estación jurídica local instalada para equipos legales, corporativos, fiscales, laborales y de comercio exterior en México. Trabajo jurídico asistido, verificable y bajo control del equipo legal.
+            </p>
+            <p class="mt-4 text-xs text-slate-400">
+              Los resultados generados por la herramienta constituyen insumos técnicos de apoyo, requieren revisión de un profesional del derecho y no constituyen asesoría jurídica ni un dictamen.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:col-span-7">
+            <div>
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-oro">
+                Secciones en esta fase
+              </h2>
+              <ul class="mt-3 space-y-2.5 text-sm text-slate-300">
+                <li><a href="/#flujo" class="hover:text-oro transition-colors">Flujo de trabajo (Consultar → Exportar)</a></li>
+                <li><a href="/#capacidades" class="hover:text-oro transition-colors">Seis capacidades verificables</a></li>
+                <li><a href="/#corpus" class="hover:text-oro transition-colors">Inventario del corpus federal ({corpusManifest.summary.configuredLaws} ordenamientos)</a></li>
+                <li><a href="/#privacidad-arquitectura" class="hover:text-oro transition-colors">Arquitectura local, BYOK y privacidad</a></li>
+                <li><a href="/#lista-de-espera" class="hover:text-oro transition-colors">Registro en lista de espera</a></li>
+                <li><a href="/privacidad" class="hover:text-oro transition-colors">Aviso de privacidad integral (LFPDPPP)</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-oro">
+                Estado técnico del producto (leído de manifiesto)
+              </h2>
+              <dl class="mt-3 space-y-2 text-xs text-slate-300">
+                <div class="flex justify-between gap-4 border-b border-slate-800 pb-1.5">
+                  <dt class="text-slate-400">Fase comercial web</dt>
+                  <dd class="font-medium text-papel">Fase 0 (Lista de espera)</dd>
+                </div>
+                <div class="flex justify-between gap-4 border-b border-slate-800 pb-1.5">
+                  <dt class="text-slate-400">Versión en piloto cerrado</dt>
+                  <dd class="font-mono text-papel">{releaseManifest.version}</dd>
+                </div>
+                <div class="flex justify-between gap-4 border-b border-slate-800 pb-1.5">
+                  <dt class="text-slate-400">Corpus normativo</dt>
+                  <dd class="font-mono text-papel">{corpusManifest.summary.configuredLaws} leyes · {formatCount(corpusManifest.summary.corpusEntries)} disp.</dd>
+                </div>
+                <div class="flex justify-between gap-4 border-b border-slate-800 pb-1.5">
+                  <dt class="text-slate-400">Versión del corpus</dt>
+                  <dd class="font-mono text-papel">{corpusManifest.corpusVersion}</dd>
+                </div>
+                <div class="flex justify-between gap-4 pb-1">
+                  <dt class="text-slate-400">Plataforma objetivo</dt>
+                  <dd class="text-papel">{releaseManifest.requirements.os} ({releaseManifest.requirements.arch})</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-10 flex flex-col items-start justify-between gap-4 border-t border-slate-800 pt-6 text-xs text-slate-400 sm:flex-row sm:items-center">
+          <p>© {new Date().getFullYear()} Lex Corporativo. Todos los derechos reservados. Jurisdicción: México (MX-FED).</p>
+          <div class="flex flex-wrap items-center gap-5">
+            <a href="/privacidad" class="hover:text-oro transition-colors">Aviso de Privacidad</a>
+            <a href="/#lista-de-espera" class="hover:text-oro transition-colors">Contacto y acceso anticipado</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

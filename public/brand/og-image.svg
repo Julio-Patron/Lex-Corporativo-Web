@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none" role="img" aria-label="Lex Corporativo — Sistema de Inteligencia Jurídica">
+  <rect width="1200" height="630" fill="#0F172A" />
+  <rect x="32" y="32" width="1136" height="566" rx="16" stroke="#C5A059" stroke-opacity="0.25" stroke-width="1.5" />
+  <g transform="translate(480, 120)">
+    <rect x="113" y="14" width="14" height="38" rx="1" fill="#C5A059" />
+    <path d="M14 62H226L214 74H127V146H113V74H26L14 62Z" fill="#C5A059" />
+    <path d="M38 86H102L91 97H49L38 86Z" fill="#C5A059" />
+    <path d="M138 86H202L191 97H149L138 86Z" fill="#C5A059" />
+  </g>
+  <text x="600" y="365" text-anchor="middle" fill="#FFFFFF" font-family="Georgia, serif" font-size="64" font-weight="600">Lex Corporativo</text>
+  <text x="600" y="415" text-anchor="middle" fill="#C5A059" font-family="system-ui, sans-serif" font-size="22" font-weight="600" letter-spacing="0.18em">SISTEMA DE INTELIGENCIA JURÍDICA</text>
+  <text x="600" y="485" text-anchor="middle" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="24" font-weight="400">Trabajo jurídico empresarial, en una estación bajo tu control.</text>
+</svg>

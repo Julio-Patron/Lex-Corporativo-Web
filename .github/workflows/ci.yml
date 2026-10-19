@@ -1,0 +1,39 @@
+name: CI — Lex Corporativo Web
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-build:
+    name: Validar manifiestos, textos, build y enlaces
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate release and corpus manifests (§7)
+        run: npm run validate:manifests
+
+      - name: Verify copy compliance and absence of binaries (§5.3, §6)
+        run: npm run validate:copy
+
+      - name: Build production static site
+        run: npm run build
+
+      - name: Verify internal links, anchors, and static assets (§10, §12)
+        run: npm run validate:links
