@@ -61,6 +61,44 @@
   textarea:user-invalid {
     border-color: #DC2626;
   }
+
+  /* Desplegables <details>: se usa el indicador propio (.desplegable-indicador) */
+  summary {
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+@layer components {
+  .contenedor {
+    @apply mx-auto w-full max-w-[75rem] px-4 sm:px-6 lg:px-8;
+  }
+
+  .desplegable-indicador {
+    @apply inline-block h-4 w-4 shrink-0 transition-transform duration-200;
+  }
+  details[open] > summary .desplegable-indicador {
+    transform: rotate(180deg);
+  }
+
+  /* Cambio de paso en el flujo: la captura nueva aparece con un fundido breve */
+  .flujo-panel:not([hidden]) {
+    animation: flujo-aparecer 0.25s ease-out;
+  }
+}
+
+@keyframes flujo-aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,28 @@
+---
+/** Captura real de la aplicación a 1400 × 900 servida en AVIF, WebP y PNG (§6, §10). */
+interface Props {
+  /** Ruta sin extensión, p. ej. `/captures/portafolio-1400x900`. */
+  base: string;
+  alt: string;
+  /** La captura principal de la portada se carga de inmediato (LCP). */
+  priority?: boolean;
+  class?: string;
+}
+
+const { base, alt, priority = false, class: className } = Astro.props;
+---
+
+<picture class:list={['block overflow-hidden rounded-xl', className]}>
+  <source srcset={`${base}.avif`} type="image/avif" />
+  <source srcset={`${base}.webp`} type="image/webp" />
+  <img
+    src={`${base}.png`}
+    alt={alt}
+    width="1400"
+    height="900"
+    loading={priority ? 'eager' : 'lazy'}
+    fetchpriority={priority ? 'high' : 'auto'}
+    decoding={priority ? 'sync' : 'async'}
+    class="block h-auto w-full bg-tinta"
+  />
+</picture>

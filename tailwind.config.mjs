@@ -23,6 +23,16 @@ export default {
           fiscal: '#1A3C34',
         },
       },
+      // Escala tipográfica de la web (≈ tercera mayor). Ningún texto informativo baja de `nota` (13 px).
+      fontSize: {
+        nota: ['0.8125rem', { lineHeight: '1.25rem' }],
+        apoyo: ['0.9375rem', { lineHeight: '1.5rem' }],
+        cuerpo: ['1rem', { lineHeight: '1.65rem' }],
+        entrada: ['1.125rem', { lineHeight: '1.85rem' }],
+        'titulo-3': ['1.375rem', { lineHeight: '1.8rem', letterSpacing: '-0.005em' }],
+        'titulo-2': ['clamp(1.75rem, 1.4rem + 1.4vw, 2.25rem)', { lineHeight: '1.15', letterSpacing: '-0.01em' }],
+        'titulo-1': ['clamp(2.375rem, 1rem + 3vw, 3.5rem)', { lineHeight: '1.07', letterSpacing: '-0.015em' }],
+      },
       fontFamily: {
         editorial: ['"Petrona Variable"', 'Petrona', 'Georgia', 'serif'],
         sans: ['"Manrope Variable"', 'Manrope', 'system-ui', '-apple-system', 'sans-serif'],

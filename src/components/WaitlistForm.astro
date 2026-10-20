@@ -1,43 +1,31 @@
 ---
 import Icon from './Icon.astro';
+import { corpusManifest, getLawsByArea } from '../lib/manifests';
+
+const materiaOptions = [
+  { value: 'integral', label: `Todas las materias (${corpusManifest.summary.configuredLaws} ordenamientos)` },
+  ...getLawsByArea().map(({ area, laws }) => ({
+    value: area.id,
+    label: `${area.label} (${laws.map((law) => law.code).join(', ')})`,
+  })),
+];
+
+const fieldClass =
+  'mt-2 block w-full rounded-lg border-0 bg-operativo px-4 py-3 text-cuerpo text-tinta ring-1 ring-inset ring-slate-200 transition-shadow placeholder:text-slate-400 focus:bg-papel focus:outline-none focus:ring-2 focus:ring-oro';
+const labelClass = 'block text-apoyo font-semibold text-tinta';
 ---
 
-<div class="rounded-xl border border-slate-200 bg-papel p-6 shadow-elevated sm:p-8">
-  <div class="flex items-center justify-between gap-4 border-b border-slate-100 pb-4">
-    <div>
-      <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-oro-oscuro">
-        <span class="h-1.5 w-1.5 rounded-full bg-oro" aria-hidden="true"></span>
-        Fase 0 · Registro prioritario
-      </span>
-      <h3 class="mt-1 font-editorial text-2xl font-semibold text-tinta">
-        Solicitar aviso de disponibilidad comercial
-      </h3>
-    </div>
-    <div class="hidden sm:flex h-10 w-10 items-center justify-center rounded-lg bg-tinta text-oro shrink-0">
-      <Icon name="mail" class="h-5 w-5" />
-    </div>
-  </div>
-
-  <p class="mt-3 text-sm leading-relaxed text-secundario">
-    Regístrate para recibir la notificación cuando se publique el instalador comercial firmado para Windows x64, junto con la tabla de licencias por estación y el manifiesto verificable (`SHA-256`).
-  </p>
-
-  <form
-    id="waitlist-form"
-    class="mt-6 space-y-4"
-    novalidate
-  >
+<div class="rounded-2xl bg-papel p-6 text-tinta shadow-elevated sm:p-10">
+  <form id="waitlist-form" class="space-y-6" novalidate>
     <!-- Campo honeypot anti-spam oculto para lectores de pantalla y usuarios reales -->
     <div class="hidden" aria-hidden="true">
       <label for="website-url">No llenar este campo</label>
       <input type="text" id="website-url" name="website_url" tabindex="-1" autocomplete="off" />
     </div>
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
       <div>
-        <label for="wl-email" class="block text-xs font-semibold uppercase tracking-wide text-tinta">
-          Correo electrónico profesional <span class="text-red-600" aria-hidden="true">*</span>
-        </label>
+        <label for="wl-email" class={labelClass}>Correo</label>
         <input
           type="email"
           id="wl-email"
@@ -45,16 +33,12 @@ import Icon from './Icon.astro';
           required
           autocomplete="email"
           placeholder="nombre@empresa.mx"
-          aria-describedby="wl-email-help"
-          class="mt-1.5 block w-full rounded-md border border-slate-300 bg-papel px-3.5 py-2.5 text-sm text-tinta placeholder:text-slate-400 focus:border-tinta focus:outline-none"
+          class={fieldClass}
         />
-        <p id="wl-email-help" class="mt-1 text-xs text-secundario">
-          Sólo se usará para avisarte de la apertura comercial.
-        </p>
       </div>
 
       <div>
-        <label for="wl-nombre" class="block text-xs font-semibold uppercase tracking-wide text-tinta">
+        <label for="wl-nombre" class={labelClass}>
           Nombre y cargo <span class="font-normal text-secundario">(opcional)</span>
         </label>
         <input
@@ -62,121 +46,92 @@ import Icon from './Icon.astro';
           id="wl-nombre"
           name="nombre"
           autocomplete="name"
-          placeholder="Ej. Lic. Ana Morales · Dirección Jurídica"
-          class="mt-1.5 block w-full rounded-md border border-slate-300 bg-papel px-3.5 py-2.5 text-sm text-tinta placeholder:text-slate-400 focus:border-tinta focus:outline-none"
+          placeholder="Ana Morales, Dirección Jurídica"
+          class={fieldClass}
         />
       </div>
     </div>
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
       <div>
-        <label for="wl-equipo" class="block text-xs font-semibold uppercase tracking-wide text-tinta">
-          Tipo de equipo o práctica <span class="text-red-600" aria-hidden="true">*</span>
-        </label>
-        <select
-          id="wl-equipo"
-          name="equipo"
-          required
-          class="mt-1.5 block w-full rounded-md border border-slate-300 bg-papel px-3.5 py-2.5 text-sm text-tinta focus:border-tinta focus:outline-none"
-        >
+        <label for="wl-equipo" class={labelClass}>Área</label>
+        <select id="wl-equipo" name="equipo" required class={fieldClass}>
           <option value="" disabled selected>Selecciona un perfil</option>
           <option value="direccion_juridica">Dirección jurídica de empresa</option>
-          <option value="corporativo_mercantil">Abogados corporativos / mercantil</option>
-          <option value="fiscal_cumplimiento">Responsables fiscales y cumplimiento</option>
+          <option value="corporativo_mercantil">Abogados corporativos y mercantiles</option>
+          <option value="fiscal_cumplimiento">Responsables fiscales y de cumplimiento</option>
           <option value="comercio_exterior_aduanas">Comercio exterior y aduanas</option>
           <option value="recursos_humanos_laboral">Recursos humanos y laboral</option>
-          <option value="despacho_boutique">Despacho boutique con clientes empresariales</option>
+          <option value="despacho_boutique">Despacho con clientes empresariales</option>
         </select>
       </div>
 
       <div>
-        <label for="wl-estaciones" class="block text-xs font-semibold uppercase tracking-wide text-tinta">
-          Estaciones estimadas (Windows x64) <span class="text-red-600" aria-hidden="true">*</span>
-        </label>
-        <select
-          id="wl-estaciones"
-          name="estaciones"
-          required
-          class="mt-1.5 block w-full rounded-md border border-slate-300 bg-papel px-3.5 py-2.5 text-sm text-tinta focus:border-tinta focus:outline-none"
-        >
-          <option value="1">1 estación (profesional individual)</option>
-          <option value="3-10">3 a 10 estaciones (equipo legal o fiscal)</option>
-          <option value="10+">Más de 10 estaciones (requerimiento empresarial)</option>
+        <label for="wl-estaciones" class={labelClass}>Computadoras</label>
+        <select id="wl-estaciones" name="estaciones" required class={fieldClass}>
+          <option value="1">1 computadora</option>
+          <option value="3-10">De 3 a 10 computadoras</option>
+          <option value="10+">Más de 10 computadoras</option>
         </select>
       </div>
     </div>
 
     <div>
-      <label for="wl-materias" class="block text-xs font-semibold uppercase tracking-wide text-tinta">
-        Materia prioritaria de interés <span class="font-normal text-secundario">(opcional)</span>
+      <label for="wl-materias" class={labelClass}>
+        Materia <span class="font-normal text-secundario">(opcional)</span>
       </label>
-      <select
-        id="wl-materias"
-        name="materia"
-        class="mt-1.5 block w-full rounded-md border border-slate-300 bg-papel px-3.5 py-2.5 text-sm text-tinta focus:border-tinta focus:outline-none"
-      >
-        <option value="integral">Todas las materias del corpus federal (16 ordenamientos)</option>
-        <option value="mercantil">Mercantil y corporativo (CCom, LGSM, LGTOC)</option>
-        <option value="fiscal">Fiscal (CFF, LISR, RLISR, LIVA, RLIVA, RMF 2026)</option>
-        <option value="aduanal">Aduanal (LA, RLA, LIGIE, RGCE 2026)</option>
-        <option value="comercio_exterior">Comercio exterior (LCE, RLCE)</option>
-        <option value="laboral">Laboral (Ley Federal del Trabajo)</option>
+      <select id="wl-materias" name="materia" class={fieldClass}>
+        {materiaOptions.map((option) => <option value={option.value}>{option.label}</option>)}
       </select>
     </div>
 
-    <div class="pt-1">
-      <label class="flex items-start gap-3 text-xs leading-relaxed text-secundario cursor-pointer">
-        <input
-          type="checkbox"
-          id="wl-privacidad"
-          name="acepta_privacidad"
-          required
-          class="mt-0.5 h-4 w-4 rounded border-slate-300 text-tinta focus:ring-oro"
-        />
-        <span>
-          He leído y acepto el <a href="/privacidad" class="font-semibold text-tinta underline decoration-oro underline-offset-2 hover:text-oro-oscuro">Aviso de Privacidad</a> conforme a la LFPDPPP para que mi correo sea utilizado únicamente para notificarme la apertura comercial de Lex Corporativo Desktop. <span class="text-red-600" aria-hidden="true">*</span>
-        </span>
-      </label>
-    </div>
+    <label class="flex cursor-pointer items-start gap-3 text-apoyo text-secundario">
+      <input
+        type="checkbox"
+        id="wl-privacidad"
+        name="acepta_privacidad"
+        required
+        class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-tinta focus:ring-oro"
+      />
+      <span>
+        Acepto el <a href="/privacidad" class="font-semibold text-tinta underline decoration-oro underline-offset-2 hover:text-oro-oscuro">Aviso de privacidad</a>.
+      </span>
+    </label>
 
     <div
       id="wl-error"
       role="alert"
       aria-live="polite"
-      class="hidden rounded-md border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800"
-    ></div>
+      class="hidden rounded-md border border-red-200 bg-red-50 px-4 py-3 text-apoyo font-medium text-red-800"
+    >
+    </div>
 
     <div
       id="wl-success"
       role="status"
       aria-live="polite"
-      class="hidden rounded-md border border-emerald-200 bg-emerald-50 px-4 py-4 text-sm text-emerald-950"
+      class="hidden rounded-md border border-emerald-200 bg-emerald-50 px-4 py-4 text-apoyo text-emerald-950"
     >
       <div class="flex items-start gap-3">
-        <Icon name="check-circle" class="h-5 w-5 text-emerald-700 shrink-0 mt-0.5" />
+        <Icon name="check-circle" class="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
         <div>
-          <p class="font-semibold">Registro confirmado en la lista de espera</p>
-          <p id="wl-success-detail" class="mt-1 text-xs leading-relaxed text-emerald-800">
-            Hemos registrado tu solicitud. Te notificaremos por correo electrónico en cuanto el instalador firmado para Windows x64 y la venta de licencias de Fase 1 estén disponibles.
+          <p class="font-semibold">Te uniste a la lista de espera</p>
+          <p id="wl-success-detail" class="mt-1 text-emerald-800">
+            Te avisaremos por correo cuando abra la venta.
           </p>
         </div>
       </div>
     </div>
 
-    <div class="pt-2">
+    <div class="border-t border-slate-200 pt-6">
       <button
         type="submit"
         id="wl-submit"
-        class="inline-flex w-full items-center justify-center gap-2 rounded-md bg-tinta px-5 py-3 text-sm font-semibold text-papel transition-colors hover:bg-tinta-soft"
+        class="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-tinta px-6 py-3.5 text-apoyo font-semibold text-papel transition-colors hover:bg-tinta-soft"
       >
-        <span>Registrarme en la lista de espera</span>
-        <Icon name="arrow-right" class="h-4 w-4 text-oro" />
+        Unirme a la lista de espera
       </button>
     </div>
-
-    <p class="text-[12px] leading-relaxed text-secundario">
-      Sin cargos ni compromiso de compra. No enviamos boletines publicitarios ni compartimos tu contacto con terceros.
-    </p>
   </form>
 </div>
 
@@ -206,21 +161,21 @@ import Icon from './Icon.astro';
 
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(email)) {
-        errorBox.textContent = 'Introduce una dirección de correo electrónico válida.';
+        errorBox.textContent = 'Escribe un correo válido, por ejemplo nombre@empresa.mx.';
         errorBox.classList.remove('hidden');
         document.getElementById('wl-email')?.focus();
         return;
       }
 
       if (!equipo) {
-        errorBox.textContent = 'Selecciona el tipo de equipo o práctica jurídica.';
+        errorBox.textContent = 'Selecciona tu área o práctica.';
         errorBox.classList.remove('hidden');
         document.getElementById('wl-equipo')?.focus();
         return;
       }
 
       if (!privacidad) {
-        errorBox.textContent = 'Debes aceptar el Aviso de Privacidad para completar tu registro.';
+        errorBox.textContent = 'Para unirte, acepta el Aviso de privacidad.';
         errorBox.classList.remove('hidden');
         document.getElementById('wl-privacidad')?.focus();
         return;
@@ -241,7 +196,7 @@ import Icon from './Icon.astro';
       }
 
       if (successDetail) {
-        successDetail.textContent = `Registramos ${email} (${estaciones === '1' ? '1 estación' : `${estaciones} estaciones`}). Te enviaremos el aviso de apertura comercial cuando el instalador firmado esté publicado.`;
+        successDetail.textContent = `Te avisaremos en ${email} cuando abra la venta.`;
       }
       successBox.classList.remove('hidden');
       form.reset();
