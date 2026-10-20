@@ -1,67 +1,100 @@
 ---
+/**
+ * Logotipo oficial (§6). `inline`: isotipo SVG + nombre y leyenda en una línea, para la barra.
+ * `stacked`: lockup apilado de `public/brand/lockup-*.svg` (mismo trazo, lienzo recortado al contenido),
+ * incrustado para que el texto use Petrona y Manrope autoalojadas (como <img>, el SVG no ve las fuentes de la página).
+ */
 interface Props {
+  layout?: 'inline' | 'stacked';
   variant?: 'dark-surface' | 'light-surface';
+  /** Sólo `inline`: la leyenda se omite donde el lockup apilado ya la muestra. */
   showTagline?: boolean;
-  size?: 'sm' | 'md' | 'lg';
+  class?: string;
 }
 
-const {
-  variant = 'dark-surface',
-  showTagline = true,
-  size = 'md',
-} = Astro.props;
+const { layout = 'inline', variant = 'dark-surface', showTagline = true, class: className } = Astro.props;
 
 const isDark = variant === 'dark-surface';
+const gradientId = `lockup-oro-${variant}`;
 ---
 
-<div class="inline-flex items-center gap-3 select-none">
-  <div
-    class:list={[
-      'relative flex items-center justify-center rounded-lg border shrink-0',
-      size === 'sm' && 'w-9 h-9',
-      size === 'md' && 'w-10 h-10',
-      size === 'lg' && 'w-12 h-12',
-      isDark
-        ? 'bg-tinta border-oro/35 shadow-sm'
-        : 'bg-tinta border-tinta/20 shadow-sm',
-    ]}
-  >
-    <img
-      src="/brand/isotipo.svg"
-      alt=""
-      width="32"
-      height="22"
-      class:list={[
-        'w-auto object-contain',
-        size === 'sm' && 'h-4',
-        size === 'md' && 'h-5',
-        size === 'lg' && 'h-6',
-      ]}
-    />
-  </div>
-  <div class="flex flex-col leading-none">
-    <span
-      class:list={[
-        'font-editorial font-semibold tracking-tight',
-        size === 'sm' && 'text-base',
-        size === 'md' && 'text-lg',
-        size === 'lg' && 'text-xl',
-        isDark ? 'text-papel' : 'text-tinta',
-      ]}
-    >
-      Lex Corporativo
-    </span>
-    {
-      showTagline && (
-        <span
-          class:list={[
-            'mt-1 text-[11px] font-medium uppercase tracking-[0.12em]',
-            isDark ? 'text-oro' : 'text-oro-oscuro',
-          ]}
-        >
-          Sistema de Inteligencia Jurídica
+{
+  layout === 'inline' ? (
+    <span class:list={['inline-flex items-center gap-3 select-none', className]}>
+      <img src="/brand/isotipo.svg" alt="" width="48" height="32" class="h-8 w-auto shrink-0" />
+      <span class="flex flex-col leading-none">
+        <span class:list={['font-editorial text-xl font-semibold tracking-[0.01em]', isDark ? 'text-papel' : 'text-tinta']}>
+          Lex Corporativo
         </span>
-      )
-    }
-  </div>
-</div>
+        {
+          showTagline && (
+            <span
+              class:list={[
+                'mt-1.5 whitespace-nowrap text-[0.65625rem] font-medium uppercase tracking-[0.12em]',
+                isDark ? 'text-oro' : 'text-oro-oscuro',
+              ]}
+            >
+              Sistema de Inteligencia Jurídica
+            </span>
+          )
+        }
+      </span>
+    </span>
+  ) : (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="56 16 448 240"
+      fill="none"
+      role="img"
+      aria-label="Lex Corporativo — Sistema de Inteligencia Jurídica"
+      class:list={['h-auto', className]}
+    >
+      <defs>
+        <linearGradient id={gradientId} x1="160" y1="18" x2="400" y2="150" gradientUnits="userSpaceOnUse">
+          {isDark ? (
+            <>
+              <stop offset="0%" stop-color="#D8B774" />
+              <stop offset="50%" stop-color="#C5A059" />
+              <stop offset="100%" stop-color="#9A7836" />
+            </>
+          ) : (
+            <>
+              <stop offset="0%" stop-color="#C5A059" />
+              <stop offset="100%" stop-color="#8E6D2B" />
+            </>
+          )}
+        </linearGradient>
+      </defs>
+      <g transform="translate(160, 12)" fill={`url(#${gradientId})`}>
+        <rect x="113" y="14" width="14" height="38" rx="1" />
+        <path d="M14 62H226L214 74H127V146H113V74H26L14 62Z" />
+        <path d="M38 86H102L91 97H49L38 86Z" />
+        <path d="M138 86H202L191 97H149L138 86Z" />
+      </g>
+      <text
+        x="280"
+        y="212"
+        text-anchor="middle"
+        fill={isDark ? '#FFFFFF' : '#0F172A'}
+        font-family="'Petrona Variable', Petrona, Georgia, serif"
+        font-size="44"
+        font-weight="600"
+        letter-spacing="0.02em"
+      >
+        Lex Corporativo
+      </text>
+      <text
+        x="280"
+        y="246"
+        text-anchor="middle"
+        fill={isDark ? '#C5A059' : '#8E6D2B'}
+        font-family="'Manrope Variable', Manrope, system-ui, sans-serif"
+        font-size="17"
+        font-weight={isDark ? '500' : '600'}
+        letter-spacing="0.14em"
+      >
+        SISTEMA DE INTELIGENCIA JURÍDICA
+      </text>
+    </svg>
+  )
+}
