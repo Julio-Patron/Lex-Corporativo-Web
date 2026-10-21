@@ -10,8 +10,8 @@ interface Props {
 }
 
 const {
-  title = 'Lex Corporativo — Estación jurídica para equipos legales',
-  description = 'Consulta fundamentos, revisa documentos, redacta entregables y conserva tu portafolio desde una aplicación instalada para equipos legales en México. Lista de espera abierta.',
+  title = 'Lex Corporativo — Aplicación legal para empresas y despachos en México',
+  description = 'Consulta leyes, revisa documentos y redacta contratos desde un programa instalado en tu computadora. Para equipos legales, fiscales y de comercio exterior en México. Lista de espera abierta.',
   canonicalPath = Astro.url.pathname,
 } = Astro.props;
 
@@ -27,7 +27,7 @@ const structuredData = {
       name: 'Lex Corporativo',
       url: siteUrl,
       logo: `${siteUrl}/brand/isotipo.svg`,
-      description: 'Sistema de Inteligencia Jurídica — Estación jurídica local para trabajo legal empresarial en México.',
+      description: 'Sistema de Inteligencia Jurídica. Aplicación legal para empresas y despachos en México.',
     },
     {
       '@type': 'SoftwareApplication',
@@ -38,20 +38,20 @@ const structuredData = {
       softwareVersion: releaseManifest.version,
       description,
       featureList: [
-        `Corpus jurídico federal mexicano integrado (${corpusManifest.summary.configuredLaws} ordenamientos, ${formatCount(corpusManifest.summary.corpusEntries)} disposiciones)`,
-        'Buscador normativo y lector íntegro de leyes sin clave de IA',
-        'Auditoría documental por reglas locales o con IA (BYOK: Google Gemini, OpenAI, Anthropic)',
-        'Redactor asistido y plantillas editables con exportación a DOCX y PDF',
-        'Portafolio local cifrado con DPAPI y respaldo portátil cifrado (scrypt + AES-256-GCM)',
+        `${corpusManifest.summary.configuredLaws} normas federales mexicanas incluidas (${formatCount(corpusManifest.summary.corpusEntries)} artículos y reglas)`,
+        'Búsqueda y lectura completa de leyes, sin necesidad de inteligencia artificial',
+        'Revisión de contratos, actas, pedimentos y facturas, básica o con inteligencia artificial (Google Gemini, OpenAI o Anthropic)',
+        'Redacción con modelos editables y entrega en Word y PDF',
+        'Portafolio de asuntos protegido con el usuario de Windows y copia de seguridad con contraseña',
       ],
     },
   ],
 };
 
 const navLinks = [
-  { href: '/#flujo', label: 'Flujo' },
-  { href: '/#corpus', label: 'Corpus' },
-  { href: '/#privacidad-arquitectura', label: 'Privacidad' },
+  { href: '/#como-funciona', label: 'Cómo funciona' },
+  { href: '/#leyes', label: 'Leyes' },
+  { href: '/#privacidad', label: 'Privacidad' },
   { href: '/#ficha-tecnica', label: 'Ficha técnica' },
 ];
 ---

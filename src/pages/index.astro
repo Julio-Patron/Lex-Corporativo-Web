@@ -12,35 +12,59 @@ const lawCount = corpusManifest.summary.configuredLaws;
 const provisionCount = formatCount(corpusManifest.summary.corpusEntries);
 const { requirements } = releaseManifest;
 
-const cutoffDate = new Intl.DateTimeFormat('es-MX', { dateStyle: 'long', timeZone: 'UTC' }).format(
-  new Date(`${releaseManifest.corpus.cutoffDate}T00:00:00Z`)
-);
+const longDate = new Intl.DateTimeFormat('es-MX', { dateStyle: 'long', timeZone: 'UTC' });
+const formatDate = (isoDate: string) => longDate.format(new Date(`${isoDate}T00:00:00Z`));
+const cutoffDate = formatDate(releaseManifest.corpus.cutoffDate);
+
 const byokProviders = releaseManifest.byokProviders.map((key) => BYOK_PROVIDER_LABELS[key]);
 const byokProviderNames = new Intl.ListFormat('es-MX', { type: 'disjunction' }).format(
   byokProviders.map((provider) => provider.name)
 );
 
-const facts: Array<{ label: string; icon: IconName }> = [
-  { label: 'Se instala en tu computadora', icon: 'hard-drive' },
-  { label: `${lawCount} ordenamientos federales`, icon: 'book-open' },
-  { label: 'IA opcional, con el proveedor que elijas', icon: 'key-round' },
-  { label: 'Cada respuesta cita su fuente', icon: 'file-check-2' },
+// "x64 (64 bits)" → "64 bits": la ficha usa la forma que entiende cualquier usuario.
+const architecture = requirements.arch.match(/\(([^)]+)\)/)?.[1] ?? requirements.arch;
+
+const facts: Array<{ title: string; detail: string; icon: IconName }> = [
+  {
+    title: 'Se instala en tu computadora',
+    detail: 'Las leyes, la búsqueda y tus asuntos están en tu equipo con Windows.',
+    icon: 'hard-drive',
+  },
+  {
+    title: `${lawCount} normas federales`,
+    detail: `${provisionCount} artículos y reglas, revisados contra su publicación oficial.`,
+    icon: 'book-open',
+  },
+  {
+    title: 'Inteligencia artificial opcional',
+    detail: `Funciona sin ella. Si la quieres, conectas tu cuenta de ${byokProviderNames}.`,
+    icon: 'key-round',
+  },
+  {
+    title: 'Respuestas con fuente',
+    detail: 'Cada respuesta indica la ley y el artículo en que se basa.',
+    icon: 'file-check-2',
+  },
 ];
 
 const workflowSteps = [
   {
     id: 'consultar',
     verb: 'Consultar',
-    result: 'Encuentra el artículo aplicable por materia y lee la ley completa.',
-    onDevice: 'Las leyes están instaladas en tu computadora.',
+    result: 'Busca por tema o materia y lee cada ley completa.',
+    withoutAi: `Búsqueda en las ${lawCount} normas y lectura completa de cada una.`,
+    withAi: 'Te explica cómo se relacionan los artículos. Si las leyes no lo respaldan, te lo dice en lugar de inventar.',
+    onDevice: 'Las leyes vienen instaladas en tu computadora.',
     captureBase: '/captures/buscador-normativo-1400x900',
     captureAlt: 'Captura real de Lex Corporativo Desktop en el Buscador normativo, con filtros por materia y campo de consulta.',
   },
   {
     id: 'revisar',
     verb: 'Revisar',
-    result: 'Obtén hallazgos sobre contratos, actas, pedimentos y CFDI.',
-    onDevice: 'Los archivos temporales se borran al terminar.',
+    result: 'Sube un contrato, acta, pedimento o factura y obtén los puntos que conviene revisar.',
+    withoutAi: 'Revisión básica: señala qué temas y apartados contiene el documento. No opina sobre si es legal.',
+    withAi: 'Revisión a fondo: cada observación indica el artículo o la parte de tu documento en que se apoya.',
+    onDevice: 'Las copias de trabajo de tu documento se borran al terminar.',
     captureBase: '/captures/auditar-documento-1400x900',
     captureAlt:
       'Captura real de Lex Corporativo Desktop en la vista Auditar documento, con selección de materias y alcance de la revisión básica sin IA.',
@@ -48,145 +72,169 @@ const workflowSteps = [
   {
     id: 'redactar',
     verb: 'Redactar',
-    result: 'Prepara contratos y actas desde plantillas por materia.',
-    onDevice: 'Tus borradores se guardan cifrados.',
+    result: 'Prepara contratos, actas y escritos a partir de modelos por materia.',
+    withoutAi: 'Modelos editables. Si el programa se cierra, recuperas lo que estabas escribiendo.',
+    withAi: 'Escribe un borrador apoyado en las leyes y marca los datos que faltan.',
+    onDevice: 'Tus borradores se guardan protegidos en tu computadora.',
     captureBase: '/captures/redactor-plantillas-1400x900',
     captureAlt: 'Captura real de Lex Corporativo Desktop con una plantilla de Acta Constitutiva (SAPI) con campos estructurados.',
   },
   {
     id: 'conservar',
-    verb: 'Conservar y exportar',
-    result: 'Organiza tus asuntos y exporta entregables en Word y PDF.',
-    onDevice: 'Tu portafolio queda cifrado con tu usuario de Windows.',
+    verb: 'Conservar y entregar',
+    result: 'Guarda tus asuntos y entrega documentos en Word y PDF.',
+    withoutAi: 'Tú decides cuánto tiempo se guardan: 30 días, 90 días o hasta que los borres. Copia de seguridad con contraseña.',
+    withAi: 'Cada documento conserva sus citas a la ley.',
+    onDevice: 'Tus asuntos sólo se abren con tu usuario de Windows.',
     captureBase: '/captures/portafolio-1400x900',
     captureAlt: 'Captura real de Lex Corporativo Desktop en el Portafolio local del Estudio Jurídico.',
   },
 ];
 
 const capabilities: Array<{ title: string; detail: string; icon: IconName }> = [
-  { title: 'Consulta normativa', detail: 'El artículo aplicable y su fuente oficial.', icon: 'book-open' },
-  { title: 'Revisión de documentos', detail: 'Contratos, actas, pedimentos y CFDI.', icon: 'file-search' },
-  { title: 'Redacción con plantillas', detail: 'Señala los datos que faltan.', icon: 'file-pen' },
-  { title: 'Fiscal y aduanero', detail: 'Materialidad, CFDI y comercio exterior.', icon: 'receipt-text' },
-  { title: 'Portafolio', detail: 'Tus asuntos organizados y respaldados.', icon: 'folder-lock' },
-  { title: 'Exportación', detail: 'Entregables en Word y PDF.', icon: 'file-check-2' },
+  { title: 'Consulta de leyes', detail: 'El artículo que aplica y la publicación oficial de la que proviene.', icon: 'book-open' },
+  { title: 'Revisión de documentos', detail: 'Puntos a revisar en contratos, actas, pedimentos y facturas.', icon: 'file-search' },
+  { title: 'Redacción con modelos', detail: 'Contratos, actas y escritos con los datos faltantes señalados.', icon: 'file-pen' },
+  { title: 'Fiscal y aduanero', detail: 'Deducciones, IVA, facturas e importaciones con la ley a la vista.', icon: 'receipt-text' },
+  { title: 'Portafolio de asuntos', detail: 'Asuntos, documentos y borradores organizados, con copia de seguridad.', icon: 'folder-lock' },
+  { title: 'Entrega en Word y PDF', detail: 'Documentos listos para entregar, con sus referencias a la ley.', icon: 'file-check-2' },
 ];
 
 const audiences = [
-  'Direcciones jurídicas de empresa',
-  'Abogados corporativos y mercantiles',
-  'Áreas fiscales y de cumplimiento',
-  'Comercio exterior y aduanas',
-  'Recursos humanos y laboral',
-  'Despachos con clientes empresariales',
+  { audience: 'Direcciones jurídicas de empresa', job: 'Contratos, revisión de documentos y control de asuntos.' },
+  { audience: 'Abogados corporativos y mercantiles', job: 'Sociedades, contratos, actas y títulos de crédito.' },
+  { audience: 'Áreas fiscales y de cumplimiento', job: 'Deducciones, IVA, facturas y soporte de operaciones.' },
+  { audience: 'Comercio exterior y aduanas', job: 'Pedimentos, valor en aduana y requisitos de importación.' },
+  { audience: 'Recursos humanos y laboral', job: 'Contratos de trabajo, finiquitos y Ley Federal del Trabajo.' },
+  { audience: 'Despachos con clientes empresariales', job: 'Expedientes de tus clientes guardados en tu computadora.' },
 ];
 
-const notThis = ['No es un servicio en la nube', 'No es un chatbot genérico', 'No sustituye al abogado', 'No envía datos de uso'];
+const notThis = [
+  { title: 'No es un servicio en internet.', detail: 'No necesitas subir tus expedientes a servidores externos.' },
+  {
+    title: 'No es un chat genérico.',
+    detail: 'Con inteligencia artificial, cada afirmación debe citar la ley o tu documento; si no puede respaldarla, la corrige o no la muestra.',
+  },
+  { title: 'No sustituye al abogado.', detail: 'Prepara borradores y apoyos que debe revisar un profesional. No es asesoría legal.' },
+  { title: 'No envía datos de uso.', detail: 'No reporta cómo usas el programa, y la búsqueda de actualizaciones viene apagada.' },
+];
 
 const staysOnDevice = [
-  'Tus asuntos y documentos, cifrados',
-  'Las leyes del corpus',
-  'Tu clave de IA, cifrada',
-  'El registro de actividad, sin el texto de tus documentos',
+  'Tus asuntos y documentos, que sólo se abren con tu usuario de Windows.',
+  'Las leyes incluidas.',
+  'La clave de tu cuenta de inteligencia artificial, protegida.',
+  'Un registro de actividad que no guarda el contenido de tus documentos.',
 ];
 
 const leavesDevice = [
-  'El texto que envías a la IA. Antes de enviarlo, ves exactamente qué sale.',
-  'La búsqueda de actualizaciones. Viene apagada.',
+  `El texto que envías a ${byokProviderNames} al usar inteligencia artificial. Antes de enviarlo, ves qué partes y cuántos caracteres salen.`,
+  'La búsqueda de actualizaciones, sólo si la activas. Viene apagada.',
 ];
 
 const techSheet = [
-  { label: 'Sistema operativo', value: `${requirements.os}, ${requirements.arch}` },
+  { label: 'Sistema operativo', value: `${requirements.os.replace(' / ', ' o ')}, de ${architecture}` },
   { label: 'Memoria', value: `${requirements.ramGb} GB de RAM recomendados` },
   { label: 'Espacio en disco', value: `${requirements.diskGb} GB libres` },
-  { label: 'Instalación', value: requirements.admin ? 'Requiere permisos de administrador' : 'Por usuario, sin permisos de administrador' },
-  { label: 'Corpus', value: `${lawCount} ordenamientos federales, ${provisionCount} disposiciones` },
-  { label: 'Fecha de corte', value: cutoffDate },
-  { label: 'Inteligencia artificial', value: `Opcional, con tu clave de ${byokProviderNames}` },
-  { label: 'Tus datos', value: 'Se guardan cifrados en tu computadora' },
-  { label: 'Versión', value: `${releaseManifest.version} (piloto cerrado)` },
+  { label: 'Instalación', value: requirements.admin ? 'Requiere permisos de administrador' : 'No requiere permisos de administrador' },
+  { label: 'Leyes incluidas', value: `${lawCount} normas federales, ${provisionCount} artículos y reglas` },
+  { label: 'Actualizadas al', value: cutoffDate },
+  { label: 'Inteligencia artificial', value: `Opcional, con tu cuenta de ${byokProviderNames}` },
+  { label: 'Tus datos', value: 'En tu computadora, protegidos con tu usuario de Windows' },
+  { label: 'Versión', value: `${releaseManifest.version} (en pruebas con usuarios)` },
 ];
 
 const technicalBlocks = [
   {
-    title: 'Aislamiento de la aplicación',
-    detail:
-      'Electron con sandbox, contextIsolation activo, nodeIntegration desactivado, canales IPC validados por origen y CSP estricta que bloquea marcos y scripts externos.',
+    title: 'Programa aislado',
+    detail: 'La ventana de la aplicación no puede abrir páginas externas ni ejecutar otros programas, y sólo acepta instrucciones de la propia aplicación.',
   },
   {
-    title: 'Cifrado en reposo',
+    title: 'Datos cifrados',
     detail:
-      'Bóveda SQLite cifrada con DPAPI del usuario de Windows: asuntos, nombres de expediente y de archivo y la clave de IA.',
+      'Los asuntos, los nombres de expedientes y archivos y la clave de inteligencia artificial se guardan cifrados con la protección de datos de Windows (DPAPI) del usuario.',
   },
   {
-    title: 'Índice local',
+    title: 'Copias temporales',
     detail:
-      'LanceDB local. Los fragmentos de una auditoría se cifran al indexarse, se eliminan al terminar y los residuos de más de 24 h se purgan al arrancar.',
+      'Al revisar un documento se crean copias de trabajo cifradas que se borran al terminar. Si quedara alguna con más de 24 horas, se borra al abrir el programa.',
   },
   {
-    title: 'Conexiones de red',
-    detail:
-      'Sólo funciones con IA cuando hay clave configurada y búsqueda de actualizaciones si se activa; el modo de privacidad estricta las deshabilita.',
+    title: 'Conexión a internet',
+    detail: 'Sólo para usar inteligencia artificial y, si se activa, para buscar actualizaciones. El modo de privacidad estricta desactiva las dos.',
   },
 ];
 
 const localFiles = [
-  { path: 'CaseVault\\vault.db', content: 'Portafolio', protection: 'DPAPI' },
-  { path: 'byok-settings.json', content: 'Preferencias y clave de IA', protection: 'Clave con DPAPI' },
-  { path: 'draft-recovery.bin', content: 'Redacción en curso', protection: 'DPAPI; se elimina al guardar' },
-  { path: 'lance_data\\', content: 'Índice del corpus y fragmentos temporales', protection: 'Fragmentos cifrados y borrados' },
-  { path: 'logs\\trace_ledger.jsonl', content: 'Bitácora (hashes, modelo, tiempos)', protection: 'Sin texto ni claves' },
+  { path: 'CaseVault\\vault.db', content: 'Asuntos, documentos y borradores', protection: 'Cifrado' },
+  { path: 'byok-settings.json', content: 'Preferencias y clave de inteligencia artificial', protection: 'Clave cifrada' },
+  { path: 'draft-recovery.bin', content: 'Texto que estás redactando', protection: 'Cifrado; se borra al guardar' },
+  { path: 'lance_data\\', content: 'Índice de búsqueda de las leyes y copias temporales', protection: 'Copias cifradas y borradas' },
+  { path: 'logs\\trace_ledger.jsonl', content: 'Registro de actividad', protection: 'Sin contenido de documentos ni claves' },
 ];
 
 const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
 ---
 
 <BaseLayout>
-  <!-- Portada: el logotipo oficial como protagonista (§5.1 puntos 1–2 y §6) -->
+  <!-- Portada: el logotipo oficial como protagonista y una descripción en lenguaje cotidiano (§5.1 puntos 1–2 y §6) -->
   <section class="bg-tinta text-papel">
-    <div class="contenedor flex flex-col items-center pb-20 pt-20 text-center lg:pb-24 lg:pt-28">
+    <div class="contenedor flex flex-col items-center pb-20 pt-portada text-center lg:pb-24">
       <h1>
-        <BrandMark layout="stacked" class="w-[min(30rem,82vw)]" />
+        <BrandMark layout="stacked" class="w-[min(30rem,82vw,50svh)]" />
       </h1>
-      <p class="mt-8 text-entrada text-slate-300">Aplicación de escritorio para equipos legales en México.</p>
-      <a
-        href="#lista-de-espera"
-        class="mt-10 inline-flex items-center justify-center rounded-lg bg-oro px-6 py-3.5 text-apoyo font-semibold text-tinta shadow-sm transition-colors hover:bg-[#d3b06a]"
-      >
-        Unirme a la lista de espera
-      </a>
+      <p class="mt-8 max-w-[38rem] text-entrada text-slate-200">
+        Consulta leyes, revisa documentos y redacta contratos desde un programa instalado en tu computadora.
+      </p>
+      <p class="mt-2 text-apoyo text-slate-400">Para equipos legales, fiscales y de comercio exterior en México.</p>
+      <div class="mt-10 flex flex-col items-center gap-5 sm:flex-row sm:gap-8">
+        <a
+          href="#lista-de-espera"
+          class="inline-flex items-center justify-center rounded-lg bg-oro px-6 py-3.5 text-apoyo font-semibold text-tinta shadow-sm transition-colors hover:bg-[#d3b06a]"
+        >
+          Unirme a la lista de espera
+        </a>
+        <a
+          href="#como-funciona"
+          class="text-apoyo font-medium text-slate-200 underline decoration-oro/60 underline-offset-[6px] transition-colors hover:text-papel hover:decoration-oro"
+        >
+          Ver cómo funciona
+        </a>
+      </div>
 
       <ProductCapture
         base="/captures/corpus-normativo-1400x900"
-        alt={`Captura real de Lex Corporativo Desktop en el Corpus normativo, con ${lawCount} ordenamientos y ${provisionCount} disposiciones.`}
+        alt={`Captura real de Lex Corporativo Desktop en el Corpus normativo, con ${lawCount} normas y ${provisionCount} artículos y reglas.`}
         priority
-        class="mt-16 w-full max-w-[60rem] shadow-elevated ring-1 ring-white/10 lg:mt-20"
+        class="mt-16 w-full max-w-[60rem] shadow-elevated ring-1 ring-white/10"
       />
     </div>
   </section>
 
-  <!-- Franja de confianza (§5.1 punto 3) -->
+  <!-- Franja de confianza: cuatro afirmaciones demostrables (§5.1 punto 3) -->
   <section aria-label="Lo esencial" class="border-b border-slate-200 bg-papel">
-    <ul class="contenedor grid grid-cols-1 gap-x-8 gap-y-4 py-8 sm:grid-cols-2 lg:grid-cols-4">
+    <ul class="contenedor grid grid-cols-1 gap-x-10 gap-y-8 py-10 sm:grid-cols-2 lg:grid-cols-4">
       {
         facts.map((fact) => (
-          <li class="flex items-center gap-3 text-apoyo font-medium text-tinta">
-            <Icon name={fact.icon} class="h-5 w-5 shrink-0 text-oro-oscuro" />
-            {fact.label}
+          <li class="flex gap-3">
+            <Icon name={fact.icon} class="mt-0.5 h-5 w-5 shrink-0 text-oro-oscuro" />
+            <div>
+              <p class="text-cuerpo font-semibold text-tinta">{fact.title}</p>
+              <p class="mt-1 text-apoyo text-secundario">{fact.detail}</p>
+            </div>
           </li>
         ))
       }
     </ul>
   </section>
 
-  <!-- Flujo: cuatro pasos con una captura por paso (§5.1 punto 4) -->
-  <section id="flujo" class="scroll-mt-20 bg-papel py-20 lg:py-28">
+  <!-- Cómo funciona: cuatro pasos con captura, qué hace sin y con IA, y qué se queda en el equipo (§5.1 punto 4) -->
+  <section id="como-funciona" class="scroll-mt-20 bg-papel py-20 lg:py-seccion">
     <div class="contenedor grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
       <div class="lg:col-span-4">
-        <h2 class={headingClass}>Flujo</h2>
+        <h2 class={headingClass}>Cómo funciona</h2>
         <div
           role="tablist"
-          aria-label="Pasos del flujo de trabajo"
+          aria-label="Pasos de trabajo"
           aria-orientation="vertical"
           class="mt-8 grid grid-cols-2 gap-2 lg:grid-cols-1"
           data-flujo-tabs
@@ -221,15 +269,25 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
               class="flujo-panel"
             >
               <p class="text-entrada text-tinta">{step.result}</p>
-              <p class="mt-2 flex items-center gap-2 text-apoyo text-secundario">
-                <Icon name="lock" class="h-4 w-4 shrink-0" />
-                {step.onDevice}
-              </p>
               <ProductCapture
                 base={step.captureBase}
                 alt={step.captureAlt}
-                class="mt-8 shadow-card ring-1 ring-slate-200"
+                class="mt-6 shadow-card ring-1 ring-slate-200"
               />
+              <dl class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div class="rounded-xl bg-operativo p-4 ring-1 ring-slate-200">
+                  <dt class="text-nota font-semibold text-tinta">Sin inteligencia artificial</dt>
+                  <dd class="mt-1 text-apoyo text-secundario">{step.withoutAi}</dd>
+                </div>
+                <div class="rounded-xl bg-oro-suave/60 p-4 ring-1 ring-oro-borde/60">
+                  <dt class="text-nota font-semibold text-tinta">Con inteligencia artificial</dt>
+                  <dd class="mt-1 text-apoyo text-secundario">{step.withAi}</dd>
+                </div>
+              </dl>
+              <p class="mt-4 flex items-start gap-2 text-apoyo text-secundario">
+                <Icon name="lock" class="mt-[0.2em] h-4 w-4 shrink-0" />
+                {step.onDevice}
+              </p>
             </div>
           ))
         }
@@ -237,10 +295,10 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
     </div>
   </section>
 
-  <!-- Seis capacidades (§5.1 punto 5 y §9 Fase 0) -->
-  <section id="capacidades" class="scroll-mt-20 bg-papel pb-20 lg:pb-28">
-    <div class="contenedor grid grid-cols-1 gap-10 border-t border-slate-200 pt-20 lg:grid-cols-12 lg:gap-14 lg:pt-28">
-      <h2 class:list={[headingClass, 'lg:col-span-4']}>Capacidades</h2>
+  <!-- Seis capacidades por resultado (§5.1 punto 5 y §9 Fase 0) -->
+  <section id="que-puedes-hacer" class="scroll-mt-20 bg-papel pb-20 lg:pb-seccion">
+    <div class="contenedor grid grid-cols-1 gap-10 border-t border-slate-200 pt-20 lg:grid-cols-12 lg:gap-14 lg:pt-seccion">
+      <h2 class:list={[headingClass, 'lg:col-span-4']}>Qué puedes hacer</h2>
       <ul class="grid grid-cols-1 gap-x-10 gap-y-10 sm:grid-cols-2 lg:col-span-8">
         {
           capabilities.map((capability) => (
@@ -257,56 +315,92 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
     </div>
   </section>
 
-  <!-- Corpus por materia, leído de corpus-manifest.json (§2 y §5.6) -->
-  <section id="corpus" class="scroll-mt-20 bg-operativo py-20 lg:py-28">
+  <!-- Leyes incluidas por materia, leídas de corpus-manifest.json (§2 y §5.6) -->
+  <section id="leyes" class="scroll-mt-20 bg-operativo py-20 lg:py-seccion">
     <div class="contenedor grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
       <div class="lg:col-span-4">
-        <h2 class={headingClass}>Corpus</h2>
+        <h2 class={headingClass}>Leyes incluidas</h2>
         <p class="mt-4 text-cuerpo text-secundario">
-          {lawCount} ordenamientos federales, actualizados al {cutoffDate} y verificados contra las publicaciones oficiales.
+          {lawCount} leyes, reglamentos y reglas federales, actualizados al {cutoffDate} y revisados contra su publicación oficial.
         </p>
       </div>
 
-      <div class="gap-x-10 sm:columns-2 lg:col-span-8">
-        {
-          lawsByArea.map(({ area, laws }) => (
-            <section aria-labelledby={`materia-${area.id}`} class="mb-6 break-inside-avoid rounded-xl bg-papel p-5 ring-1 ring-slate-200">
-              <h3 id={`materia-${area.id}`} class="flex items-center gap-2 text-apoyo font-semibold text-tinta">
-                <span class:list={['h-2 w-2 rounded-full', area.dot]} aria-hidden="true" />
-                {area.label}
-              </h3>
-              <ul class="mt-3 space-y-1.5">
-                {laws.map((law) => (
-                  <li class="text-apoyo text-secundario">{law.name}</li>
-                ))}
-              </ul>
-            </section>
-          ))
-        }
+      <div class="lg:col-span-8">
+        <div class="gap-x-10 sm:columns-2">
+          {
+            lawsByArea.map(({ area, laws }) => (
+              <section aria-labelledby={`materia-${area.id}`} class="mb-6 break-inside-avoid rounded-xl bg-papel p-5 ring-1 ring-slate-200">
+                <h3 id={`materia-${area.id}`} class="flex items-center gap-2 text-apoyo font-semibold text-tinta">
+                  <span class:list={['h-2 w-2 rounded-full', area.dot]} aria-hidden="true" />
+                  {area.label}
+                </h3>
+                <ul class="mt-3 space-y-1.5">
+                  {laws.map((law) => (
+                    <li class="text-apoyo text-secundario">{law.name}</li>
+                  ))}
+                </ul>
+              </section>
+            ))
+          }
+        </div>
+
+        <details class="mt-2 rounded-xl bg-papel px-6 ring-1 ring-slate-200">
+          <summary class="flex items-center justify-between gap-4 py-4 text-apoyo font-semibold text-tinta">
+            Publicaciones oficiales y fechas de revisión
+            <Icon name="chevron-down" class="desplegable-indicador text-secundario" />
+          </summary>
+          <div class="overflow-x-auto border-t border-slate-200 py-4">
+            <table class="w-full min-w-[34rem] text-left text-nota">
+              <thead>
+                <tr class="border-b border-slate-200 text-secundario">
+                  <th scope="col" class="py-2 pr-4 font-semibold">Norma</th>
+                  <th scope="col" class="py-2 pr-4 font-semibold">Publicada por</th>
+                  <th scope="col" class="py-2 font-semibold">Última revisión</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                {
+                  corpusManifest.laws.map((law) => (
+                    <tr>
+                      <th scope="row" class="py-2 pr-4 font-medium text-tinta">{law.name}</th>
+                      <td class="py-2 pr-4 text-secundario">{law.source.authority}</td>
+                      <td class="whitespace-nowrap py-2 text-secundario">{formatDate(law.source.officialLastCheckedAt)}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+        </details>
       </div>
     </div>
   </section>
 
   <!-- Audiencias y delimitación (§3) -->
-  <section id="equipos" class="scroll-mt-20 bg-papel py-20 lg:py-28">
+  <section id="para-quien" class="scroll-mt-20 bg-papel py-20 lg:py-seccion">
     <div class="contenedor grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
       <h2 class:list={[headingClass, 'lg:col-span-4']}>Para quién</h2>
       <div class="lg:col-span-8">
-        <ul class="flex flex-wrap gap-2.5">
+        <ul class="grid grid-cols-1 gap-x-10 gap-y-6 sm:grid-cols-2">
           {
-            audiences.map((audience) => (
-              <li class="rounded-full bg-operativo px-4 py-2 text-apoyo font-medium text-tinta ring-1 ring-slate-200">
-                {audience}
+            audiences.map((item) => (
+              <li class="border-t border-slate-200 pt-4">
+                <h3 class="text-cuerpo font-semibold text-tinta">{item.audience}</h3>
+                <p class="mt-1 text-apoyo text-secundario">{item.job}</p>
               </li>
             ))
           }
         </ul>
-        <ul class="mt-10 grid grid-cols-1 gap-x-10 gap-y-3 sm:grid-cols-2">
+
+        <h3 class="mt-14 font-editorial text-titulo-3 font-semibold text-tinta">Lo que no es</h3>
+        <ul class="mt-5 grid grid-cols-1 gap-x-10 gap-y-5 sm:grid-cols-2">
           {
             notThis.map((item) => (
-              <li class="flex items-center gap-3 text-apoyo text-secundario">
-                <Icon name="x-circle" class="h-4 w-4 shrink-0 text-slate-400" />
-                {item}
+              <li class="flex gap-3">
+                <Icon name="x-circle" class="mt-1 h-4 w-4 shrink-0 text-slate-400" />
+                <p class="text-apoyo text-secundario">
+                  <strong class="font-semibold text-tinta">{item.title}</strong> {item.detail}
+                </p>
               </li>
             ))
           }
@@ -316,8 +410,8 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
   </section>
 
   <!-- Privacidad (§5.1 punto 7 y §5.3), en lenguaje de usuario -->
-  <section id="privacidad-arquitectura" class="scroll-mt-20 bg-papel pb-20 lg:pb-28">
-    <div class="contenedor grid grid-cols-1 gap-10 border-t border-slate-200 pt-20 lg:grid-cols-12 lg:gap-14 lg:pt-28">
+  <section id="privacidad" class="scroll-mt-20 bg-papel pb-20 lg:pb-seccion">
+    <div class="contenedor grid grid-cols-1 gap-10 border-t border-slate-200 pt-20 lg:grid-cols-12 lg:gap-14 lg:pt-seccion">
       <h2 class:list={[headingClass, 'lg:col-span-4']}>Privacidad</h2>
 
       <div class="lg:col-span-8">
@@ -352,7 +446,7 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
   </section>
 
   <!-- Ficha técnica: todos los datos técnicos en un solo lugar (§2, leídos de los manifiestos) -->
-  <section id="ficha-tecnica" class="scroll-mt-20 bg-operativo py-20 lg:py-28">
+  <section id="ficha-tecnica" class="scroll-mt-20 bg-operativo py-20 lg:py-seccion">
     <div class="contenedor grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
       <h2 class:list={[headingClass, 'lg:col-span-4']}>Ficha técnica</h2>
 
@@ -370,7 +464,7 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
 
         <details class="mt-6 rounded-xl bg-papel px-6 ring-1 ring-slate-200">
           <summary class="flex items-center justify-between gap-4 py-4 text-apoyo font-semibold text-tinta">
-            Información para equipos de TI
+            Información para el área de sistemas
             <Icon name="chevron-down" class="desplegable-indicador text-secundario" />
           </summary>
 
@@ -408,7 +502,7 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
             </div>
 
             <div>
-              <h3 class="text-apoyo font-semibold text-tinta">Modelos de IA predeterminados</h3>
+              <h3 class="text-apoyo font-semibold text-tinta">Modelos de inteligencia artificial que usa por omisión</h3>
               <ul class="mt-3 divide-y divide-slate-200">
                 {
                   byokProviders.map((provider) => (
@@ -422,7 +516,7 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
             </div>
 
             <p class="text-nota text-secundario">
-              Versión del corpus: <code class="break-all font-mono">{corpusManifest.corpusVersion}</code>
+              Versión de las leyes: <code class="break-all font-mono">{corpusManifest.corpusVersion}</code>
             </p>
           </div>
         </details>
@@ -431,11 +525,14 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
   </section>
 
   <!-- Cierre: lista de espera (§5.1 punto 10 y §9 Fase 0) -->
-  <section id="lista-de-espera" class="scroll-mt-20 bg-tinta py-20 text-papel lg:py-28">
+  <section id="lista-de-espera" class="scroll-mt-20 bg-tinta py-20 text-papel lg:py-seccion">
     <div class="contenedor grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
       <div class="lg:col-span-4">
         <h2 class="font-editorial text-titulo-2 font-semibold text-papel">Lista de espera</h2>
-        <p class="mt-4 text-cuerpo text-slate-300">Te avisamos cuando abra la venta.</p>
+        <p class="mt-4 text-cuerpo text-slate-300">Te avisamos por correo cuando abra la venta.</p>
+        <p class="mt-4 text-apoyo text-slate-400">
+          La venta abre cuando el instalador tenga firma digital. Licencia por computadora, con pago único en pesos y factura.
+        </p>
       </div>
       <div class="lg:col-span-8">
         <WaitlistForm />
@@ -444,7 +541,7 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
   </section>
 
   <script>
-    // Pestañas del flujo (patrón WAI-ARIA Tabs con flechas, Inicio y Fin).
+    // Pestañas de «Cómo funciona» (patrón WAI-ARIA Tabs con flechas, Inicio y Fin).
     const tablist = document.querySelector<HTMLElement>('[data-flujo-tabs]');
     if (tablist) {
       const tabs = Array.from(tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
