@@ -33,6 +33,12 @@ export default {
         'titulo-2': ['clamp(1.75rem, 1.4rem + 1.4vw, 2.25rem)', { lineHeight: '1.15', letterSpacing: '-0.01em' }],
         'titulo-1': ['clamp(2.375rem, 1rem + 3vw, 3.5rem)', { lineHeight: '1.07', letterSpacing: '-0.015em' }],
       },
+      // Ritmo vertical según la altura de la ventana: en laptops con escala de Windows al 125–150 %
+      // (≈ 1280×650 px) la portada y cada sección deben caber sin perder el botón ni la captura.
+      spacing: {
+        portada: 'clamp(2.5rem, 7svh, 6rem)',
+        seccion: 'clamp(4.5rem, 12svh, 7rem)',
+      },
       fontFamily: {
         editorial: ['"Petrona Variable"', 'Petrona', 'Georgia', 'serif'],
         sans: ['"Manrope Variable"', 'Manrope', 'system-ui', '-apple-system', 'sans-serif'],

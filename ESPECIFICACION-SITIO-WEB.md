@@ -74,7 +74,7 @@ Todo claim del sitio se construye desde esta tabla y desde el manifiesto de rele
 
 | Audiencia | Trabajo que resuelve | Mensaje |
 | --- | --- | --- |
-| Direcciones jurídicas de empresa | Control de contratos, revisión documental, portafolio y trazabilidad | "Trabajo jurídico empresarial, en una estación bajo tu control." |
+| Direcciones jurídicas de empresa | Control de contratos, revisión documental, portafolio y trazabilidad | "Revisa contratos y lleva tus asuntos desde tu computadora." |
 | Abogados corporativos / mercantil | Sociedades, títulos de crédito, contratos, actas | "Consulta, redacta y conserva con fundamentos del corpus." |
 | Responsables fiscales y cumplimiento | Materialidad, deducibilidad, IVA, soporte documental, CFDI | "Prepara la operación con las disposiciones aplicables a la vista." |
 | Comercio exterior y aduanas | Pedimentos, valor en aduana, regulaciones no arancelarias | "Revisa expedientes de importación con LA, RLA, RGCE y LIGIE integrados." |
@@ -144,9 +144,9 @@ No se crea `/cuenta` en la fase 1. Una cuenta decorativa añade fricción y prom
 ### 5.1 Inicio (`/`)
 
 1. **Navegación**: logo, seis secciones, acceso a documentación, CTA.
-2. **Hero**: el logotipo oficial (lockup apilado) como protagonista, sin titular publicitario. Una línea descriptiva: "Aplicación de escritorio para equipos legales en México." Acción: Comprar licencia (Fase 0: Unirme a la lista de espera). Visual: captura real del Portafolio o de un resultado con fuentes citadas. Nunca un dashboard inventado.
+2. **Hero**: el logotipo oficial (lockup apilado) como protagonista, sin titular publicitario. Una línea descriptiva en lenguaje cotidiano: "Consulta leyes, revisa documentos y redacta contratos desde un programa instalado en tu computadora.", con una segunda línea de público: "Para equipos legales, fiscales y de comercio exterior en México." Acción: Comprar licencia (Fase 0: Unirme a la lista de espera). Visual: captura real del Portafolio o de un resultado con fuentes citadas. Nunca un dashboard inventado.
 3. **Franja de confianza** (cuatro afirmaciones demostrables): corpus, portafolio y búsqueda locales · corpus jurídico gobernado (16 ordenamientos, cifra leída del manifiesto) · BYOK opcional y visible · trazabilidad de fuentes y ejecución.
-4. **Flujo de valor**: Consultar → Revisar → Redactar → Conservar y exportar. Cada paso: captura real, resultado esperado y qué dato permanece en el equipo.
+4. **Flujo de valor** (sección «Cómo funciona»): Consultar → Revisar → Redactar → Conservar y entregar. Cada paso: captura real, resultado esperado, qué hace sin y con inteligencia artificial, y qué dato permanece en el equipo.
 5. **Capacidades por resultado**: consulta normativa con fuentes · revisión documental con hallazgos · contratos y documentos desde plantillas · preparación fiscal y aduanera · portafolio local y continuidad · exportación y trazabilidad. RAG, embeddings y LanceDB se explican en Seguridad, no aquí.
 6. **Soluciones por equipo**: seis tarjetas (§3).
 7. **Seguridad y privacidad** (resumen con enlace): qué ocurre en el equipo, qué cambia con BYOK, qué necesita internet.
@@ -254,7 +254,7 @@ Barra de navegación sobria y estable · hero con captura real · tarjetas con b
 
 ### Voz
 
-Frases directas; verbos de trabajo (consultar, revisar, preparar, redactar, conservar, exportar); explicar límites sin lenguaje defensivo; no llamar "dictamen" a una salida que requiere revisión profesional; evitar "IA mágica", "sin errores", "100 % privado", "reemplaza al abogado", "resultado garantizado".
+Frases directas; verbos de trabajo (consultar, revisar, preparar, redactar, conservar, exportar); lenguaje cotidiano que entienda cualquier persona, sin frases publicitarias ("estación bajo tu control") ni términos de programación (corpus, BYOK, DPAPI, telemetría, trazabilidad, ordenamientos): se dice "leyes", "tu cuenta de inteligencia artificial", "protegido con tu usuario de Windows", "registro de actividad". Los términos técnicos sólo aparecen, con explicación, en el desplegable para el área de sistemas de la Ficha técnica; explicar límites sin lenguaje defensivo; no llamar "dictamen" a una salida que requiere revisión profesional; evitar "IA mágica", "sin errores", "100 % privado", "reemplaza al abogado", "resultado garantizado".
 
 ---
 
