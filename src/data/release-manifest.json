@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "sitePhase": 0,
   "channel": "pilot",
-  "version": "1.0.0-rc.17",
-  "publishedAt": "2026-10-19T12:40:00Z",
-  "sourceSha": "6f68681adc0562c3a33b83c9deccb09c14a9a7c3",
+  "version": "1.0.0-rc.19",
+  "publishedAt": "2026-10-21T20:29:36Z",
+  "sourceSha": "f78b52bb183fb155ced7ed433b03b2972e045d20",
   "installer": {
-    "fileName": "Lex-Corporativo-Setup-1.0.0-rc.17.exe",
+    "fileName": "Lex-Corporativo-Setup-1.0.0-rc.19.exe",
     "url": null,
-    "bytes": 355007236,
-    "sha256": "3a4402a3af254d0c0d1f97306eca029e0dbe1d701ca2f02e318f8561875771d1",
+    "bytes": 354625877,
+    "sha256": "04cdc2fe57f06e81119e08cc4e9b09e6b6ade0ac319e4afa3527b7e5bb4bedea",
     "signed": false,
     "signer": null,
     "thumbprint": null
@@ -24,11 +24,11 @@
   "corpus": {
     "version": "2026.07-phase4-official-federal-core",
     "laws": 16,
-    "provisions": 7348,
-    "cutoffDate": "2026-07-31",
-    "manifestSha256": "469fe4ada8352c5bb43968f5b68c17e4ece2bc4120e41337919acaeb404ec337"
+    "provisions": 7515,
+    "cutoffDate": "2026-10-20",
+    "manifestSha256": "64c0719b9b10c43403b30a252cbc0a819422eead59a24892f6760dc8cd4b1a34"
   },
   "byokProviders": ["gemini", "openai", "anthropic"],
-  "releaseNotesUrl": "https://lexcorporativo.mx/recursos/notas-de-version#1-0-0-rc-17",
+  "releaseNotesUrl": "https://lexcorporativo.mx/recursos/notas-de-version#1-0-0-rc-19",
   "supportStatus": "pilot"
 }
