@@ -109,6 +109,25 @@
   }
 }
 
+/* Pestañas («Sin IA | Con IA» de cada paso y materias de las leyes). Sin JavaScript se ven todos los paneles,
+   cada uno con su título (.sin-js), y no se muestran los selectores. Con JavaScript los paneles comparten
+   la misma celda: el alto lo fija el panel más largo y cambiar de pestaña no mueve la página. */
+html:not(.js) .pestanas-lista {
+  display: none;
+}
+.js .sin-js {
+  display: none;
+}
+.js .pestanas-paneles {
+  display: grid;
+}
+.js .pestanas-paneles > [role='tabpanel'] {
+  grid-area: 1 / 1;
+}
+.js .pestanas-paneles > [data-oculto] {
+  visibility: hidden;
+}
+
 /* El scroll se alinea con cada pantalla del recorrido sólo si cabe y el usuario no pidió reducir el movimiento.
    `proximity` no retiene: fuera del recorrido el scroll es libre. */
 @media (min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {

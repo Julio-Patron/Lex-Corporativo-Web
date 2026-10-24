@@ -11,7 +11,7 @@ interface Props {
 
 const {
   title = 'Lex Corporativo — Aplicación legal para empresas y despachos en México',
-  description = 'Consulta leyes, revisa documentos y redacta contratos desde un programa instalado en tu computadora. Para equipos legales, fiscales y de comercio exterior en México. Lista de espera abierta.',
+  description = 'Consulta leyes, revisa documentos y redacta contratos desde un programa instalado en tu computadora. Para equipos legales, fiscales y de comercio exterior en México.',
   canonicalPath = Astro.url.pathname,
 } = Astro.props;
 
@@ -61,6 +61,8 @@ const navLinks = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Marca que hay JavaScript antes de pintar: las pestañas muestran un solo panel sin parpadeo (ver global.css) -->
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
@@ -112,34 +114,27 @@ const navLinks = [
       Saltar al contenido principal
     </a>
 
-    <!-- Barra de navegación (§6 Componentes). Fase 0: sin precios ni descarga pública -->
-    <header class="sticky top-0 z-40 border-b border-white/10 bg-tinta/90 backdrop-blur-md">
+    <!-- Barra de navegación (§6 Componentes). Fase 0: sin precios ni descarga pública.
+         Tinta sólida y sin borde: se funde con la portada en lugar de verse como una franja más clara. -->
+    <header class="sticky top-0 z-40 bg-tinta">
       <div class="contenedor flex h-[4.5rem] items-center justify-between gap-6">
         <a href="/" class="rounded-md" aria-label="Lex Corporativo — Inicio">
           <BrandMark showTagline={false} />
         </a>
 
-        <div class="flex items-center gap-8">
-          <nav aria-label="Navegación principal" class="hidden lg:block">
-            <ul class="flex items-center gap-7 text-sm font-medium text-slate-300">
-              {
-                navLinks.map((link) => (
-                  <li>
-                    <a href={link.href} class="transition-colors hover:text-papel">
-                      {link.label}
-                    </a>
-                  </li>
-                ))
-              }
-            </ul>
-          </nav>
-          <a
-            href="/#lista-de-espera"
-            class="hidden items-center rounded-lg bg-oro px-4 py-2.5 text-sm font-semibold text-tinta transition-colors hover:bg-[#d3b06a] sm:inline-flex"
-          >
-            Lista de espera
-          </a>
-        </div>
+        <nav aria-label="Navegación principal" class="hidden lg:block">
+          <ul class="flex items-center gap-7 text-sm font-medium text-slate-300">
+            {
+              navLinks.map((link) => (
+                <li>
+                  <a href={link.href} class="transition-colors hover:text-papel">
+                    {link.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
       </div>
     </header>
 
@@ -164,7 +159,6 @@ const navLinks = [
           <p>© {new Date().getFullYear()} Lex Corporativo. Todos los derechos reservados. Jurisdicción: México.</p>
           <ul class="flex flex-wrap gap-6">
             <li><a href="/privacidad" class="transition-colors hover:text-papel">Aviso de privacidad</a></li>
-            <li><a href="/#lista-de-espera" class="transition-colors hover:text-papel">Lista de espera</a></li>
           </ul>
         </div>
       </div>

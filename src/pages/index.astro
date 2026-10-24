@@ -3,7 +3,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import BrandMark from '../components/BrandMark.astro';
 import Icon, { type IconName } from '../components/Icon.astro';
 import ProductCapture from '../components/ProductCapture.astro';
-import WaitlistForm from '../components/WaitlistForm.astro';
 import { releaseManifest, corpusManifest, formatCount, getLawsByArea } from '../lib/manifests';
 import { BYOK_PROVIDER_LABELS } from '../lib/legal-areas';
 
@@ -92,6 +91,12 @@ const workflowSteps = [
   },
 ];
 
+// Selector de cada paso: se ve una descripción a la vez y la elección se aplica a los cuatro pasos.
+const aiModes = [
+  { id: 'sin', tab: 'Sin IA', label: 'Sin inteligencia artificial', border: 'border-slate-300' },
+  { id: 'con', tab: 'Con IA', label: 'Con inteligencia artificial', border: 'border-oro' },
+] as const;
+
 const capabilities: Array<{ title: string; detail: string; icon: IconName }> = [
   { title: 'Consulta de leyes', detail: 'El artículo que aplica y la publicación oficial de la que proviene.', icon: 'book-open' },
   { title: 'Revisión de documentos', detail: 'Puntos a revisar en contratos, actas, pedimentos y facturas.', icon: 'file-search' },
@@ -132,16 +137,30 @@ const leavesDevice = [
   'La búsqueda de actualizaciones, sólo si la activas. Viene apagada.',
 ];
 
+// Ficha técnica en dos grupos lado a lado: lo que pide el equipo y lo que trae el programa.
 const techSheet = [
-  { label: 'Sistema operativo', value: `${requirements.os.replace(' / ', ' o ')}, de ${architecture}` },
-  { label: 'Memoria', value: `${requirements.ramGb} GB de RAM recomendados` },
-  { label: 'Espacio en disco', value: `${requirements.diskGb} GB libres` },
-  { label: 'Instalación', value: requirements.admin ? 'Requiere permisos de administrador' : 'No requiere permisos de administrador' },
-  { label: 'Leyes incluidas', value: `${lawCount} normas federales, ${provisionCount} artículos y reglas` },
-  { label: 'Actualizadas al', value: cutoffDate },
-  { label: 'Inteligencia artificial', value: `Opcional, con tu cuenta de ${byokProviderNames}` },
-  { label: 'Tus datos', value: 'En tu computadora, protegidos con tu usuario de Windows' },
-  { label: 'Versión', value: `${releaseManifest.version} (en pruebas con usuarios)` },
+  {
+    id: 'tu-computadora',
+    title: 'Tu computadora',
+    rows: [
+      { label: 'Sistema operativo', value: `${requirements.os.replace(' / ', ' o ')}, de ${architecture}` },
+      { label: 'Memoria', value: `${requirements.ramGb} GB de RAM recomendados` },
+      { label: 'Espacio en disco', value: `${requirements.diskGb} GB libres` },
+      { label: 'Instalación', value: requirements.admin ? 'Requiere permisos de administrador' : 'No requiere permisos de administrador' },
+      { label: 'Tus datos', value: 'En tu computadora, protegidos con tu usuario de Windows' },
+    ],
+  },
+  {
+    id: 'el-programa',
+    title: 'El programa',
+    rows: [
+      { label: 'Leyes incluidas', value: `${lawCount} normas federales, ${provisionCount} artículos y reglas` },
+      { label: 'Actualizadas al', value: cutoffDate },
+      { label: 'Inteligencia artificial', value: `Opcional, con tu cuenta de ${byokProviderNames}` },
+      { label: 'Versión', value: `${releaseManifest.version} (en pruebas con usuarios)` },
+      { label: 'Licencia', value: 'Por computadora, con pago único en pesos y factura' },
+    ],
+  },
 ];
 
 const technicalBlocks = [
@@ -177,7 +196,8 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
 ---
 
 <BaseLayout>
-  <!-- Portada: el logotipo oficial como protagonista y una descripción en lenguaje cotidiano (§5.1 puntos 1–2 y §6) -->
+  <!-- Portada: el logotipo oficial como protagonista y una descripción en lenguaje cotidiano (§5.1 puntos 1–2 y §6).
+       Fase 0 sin venta: la única acción lleva al recorrido; «Comprar licencia» ocupará su lugar en la Fase 1. -->
   <section class="bg-tinta text-papel">
     <div class="contenedor flex flex-col items-center pb-20 pt-portada text-center lg:pb-24">
       <h1>
@@ -187,20 +207,12 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
         Consulta leyes, revisa documentos y redacta contratos desde un programa instalado en tu computadora.
       </p>
       <p class="mt-2 text-apoyo text-slate-400">Para equipos legales, fiscales y de comercio exterior en México.</p>
-      <div class="mt-10 flex flex-col items-center gap-5 sm:flex-row sm:gap-8">
-        <a
-          href="#lista-de-espera"
-          class="inline-flex items-center justify-center rounded-lg bg-oro px-6 py-3.5 text-apoyo font-semibold text-tinta shadow-sm transition-colors hover:bg-[#d3b06a]"
-        >
-          Unirme a la lista de espera
-        </a>
-        <a
-          href="#como-funciona"
-          class="text-apoyo font-medium text-slate-200 underline decoration-oro/60 underline-offset-[6px] transition-colors hover:text-papel hover:decoration-oro"
-        >
-          Ver cómo funciona
-        </a>
-      </div>
+      <a
+        href="#como-funciona"
+        class="mt-10 inline-flex items-center justify-center rounded-lg bg-oro px-6 py-3.5 text-apoyo font-semibold text-tinta shadow-sm transition-colors hover:bg-[#d3b06a]"
+      >
+        Ver cómo funciona
+      </a>
     </div>
   </section>
 
@@ -222,7 +234,8 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
   </section>
 
   <!-- Cómo funciona: una pantalla por paso con la ventana real de la app, qué hace sin y con IA, y qué se queda
-       en el equipo (§5.1 punto 4). En escritorio cada paso ocupa el alto de la ventana; en móvil van en columna. -->
+       en el equipo (§5.1 punto 4). En escritorio cada paso ocupa el alto de la ventana; en móvil van en columna.
+       «Sin IA | Con IA» muestra una descripción a la vez y la elección se aplica a los cuatro pasos. -->
   <section id="como-funciona" aria-labelledby="como-funciona-titulo" class="scroll-mt-[4.5rem] bg-papel">
     <h2 id="como-funciona-titulo" class="sr-only">Cómo funciona</h2>
     <ol>
@@ -241,16 +254,44 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
                 </div>
                 <h3 class="mt-5 font-editorial text-titulo-2 font-semibold text-tinta">{step.verb}</h3>
                 <p class="mt-3 text-entrada text-tinta">{step.result}</p>
-                <dl class="mt-5 space-y-4">
-                  <div class="border-l-2 border-slate-300 pl-4">
-                    <dt class="text-nota font-semibold text-tinta">Sin inteligencia artificial</dt>
-                    <dd class="mt-1 text-apoyo text-secundario">{step.withoutAi}</dd>
+                <div class="mt-6" data-pestanas="ia">
+                  <div
+                    role="tablist"
+                    aria-label={`${step.verb}: sin o con inteligencia artificial`}
+                    class="pestanas-lista inline-flex rounded-lg bg-operativo p-1 ring-1 ring-slate-200"
+                  >
+                    {aiModes.map((mode, modeIndex) => (
+                      <button
+                        type="button"
+                        role="tab"
+                        id={`${step.id}-${mode.id}-pestana`}
+                        aria-controls={`${step.id}-${mode.id}`}
+                        aria-selected={modeIndex === 0 ? 'true' : 'false'}
+                        tabindex={modeIndex === 0 ? 0 : -1}
+                        data-valor={mode.id}
+                        class="rounded-md px-4 py-1.5 text-nota font-semibold text-secundario transition-colors hover:text-tinta aria-selected:bg-papel aria-selected:text-tinta aria-selected:shadow-card"
+                      >
+                        {mode.tab}
+                      </button>
+                    ))}
                   </div>
-                  <div class="border-l-2 border-oro pl-4">
-                    <dt class="text-nota font-semibold text-tinta">Con inteligencia artificial</dt>
-                    <dd class="mt-1 text-apoyo text-secundario">{step.withAi}</dd>
+                  <div class="pestanas-paneles mt-4 flex flex-col gap-4">
+                    {aiModes.map((mode, modeIndex) => (
+                      <div
+                        role="tabpanel"
+                        id={`${step.id}-${mode.id}`}
+                        aria-labelledby={`${step.id}-${mode.id}-pestana`}
+                        tabindex="0"
+                        data-valor={mode.id}
+                        data-oculto={modeIndex === 0 ? undefined : ''}
+                        class:list={['self-start border-l-2 pl-4', mode.border]}
+                      >
+                        <p class="sin-js mb-1 text-nota font-semibold text-tinta">{mode.label}</p>
+                        <p class="text-apoyo text-secundario">{mode.id === 'sin' ? step.withoutAi : step.withAi}</p>
+                      </div>
+                    ))}
                   </div>
-                </dl>
+                </div>
                 <p class="mt-5 flex items-start gap-2 text-apoyo text-secundario">
                   <Icon name="lock" class="mt-[0.2em] h-4 w-4 shrink-0" />
                   {step.onDevice}
@@ -269,11 +310,11 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
     </ol>
   </section>
 
-  <!-- Seis capacidades por resultado (§5.1 punto 5 y §9 Fase 0) -->
+  <!-- Seis capacidades por resultado (§5.1 punto 5 y §9 Fase 0). Título arriba y tres columnas a todo el ancho. -->
   <section id="que-puedes-hacer" class="scroll-mt-20 bg-papel pb-20 lg:pb-seccion">
-    <div class="contenedor grid grid-cols-1 gap-10 border-t border-slate-200 pt-20 lg:grid-cols-12 lg:gap-14 lg:pt-seccion">
-      <h2 class:list={[headingClass, 'lg:col-span-4']}>Qué puedes hacer</h2>
-      <ul class="grid grid-cols-1 gap-x-10 gap-y-10 sm:grid-cols-2 lg:col-span-8">
+    <div class="contenedor border-t border-slate-200 pt-20 lg:pt-seccion">
+      <h2 class={headingClass}>Qué puedes hacer</h2>
+      <ul class="mt-10 grid grid-cols-1 gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
         {
           capabilities.map((capability) => (
             <li class="flex gap-4">
@@ -289,122 +330,155 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
     </div>
   </section>
 
-  <!-- Leyes incluidas por materia, leídas de corpus-manifest.json (§2 y §5.6) -->
+  <!-- Leyes incluidas por materia, leídas de corpus-manifest.json (§2 y §5.6). Una materia a la vez, en pestañas. -->
   <section id="leyes" class="scroll-mt-20 bg-operativo py-20 lg:py-seccion">
-    <div class="contenedor grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
-      <div class="lg:col-span-4">
-        <h2 class={headingClass}>Leyes incluidas</h2>
-        <p class="mt-4 text-cuerpo text-secundario">
-          {lawCount} leyes, reglamentos y reglas federales, actualizados al {cutoffDate} y revisados contra su publicación oficial.
-        </p>
-      </div>
+    <div class="contenedor">
+      <h2 class={headingClass}>Leyes incluidas</h2>
+      <p class="mt-4 max-w-[46rem] text-cuerpo text-secundario">
+        {lawCount} leyes, reglamentos y reglas federales, actualizados al {cutoffDate} y revisados contra su publicación oficial.
+      </p>
 
-      <div class="lg:col-span-8">
-        <div class="gap-x-10 sm:columns-2">
+      <div class="mt-10 rounded-xl bg-papel ring-1 ring-slate-200" data-pestanas="materias">
+        <!-- La línea inferior es una sombra interior: con un borde, el subrayado de la pestaña activa
+             desbordaría la lista y aparecería una barra de desplazamiento vertical. -->
+        <div
+          role="tablist"
+          aria-label="Materias"
+          class="pestanas-lista flex gap-8 overflow-x-auto px-6 shadow-[inset_0_-1px_0_theme(colors.slate.200)] [scrollbar-width:none]"
+        >
           {
-            lawsByArea.map(({ area, laws }) => (
-              <section aria-labelledby={`materia-${area.id}`} class="mb-6 break-inside-avoid rounded-xl bg-papel p-5 ring-1 ring-slate-200">
-                <h3 id={`materia-${area.id}`} class="flex items-center gap-2 text-apoyo font-semibold text-tinta">
+            lawsByArea.map(({ area }, index) => (
+              <button
+                type="button"
+                role="tab"
+                id={`materia-${area.id}-pestana`}
+                aria-controls={`materia-${area.id}`}
+                aria-selected={index === 0 ? 'true' : 'false'}
+                tabindex={index === 0 ? 0 : -1}
+                data-valor={area.id}
+                class="flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 border-transparent py-4 text-apoyo font-semibold text-secundario transition-colors hover:text-tinta focus-visible:[outline-offset:-2px] aria-selected:border-oro-oscuro aria-selected:text-tinta"
+              >
+                <span class:list={['h-2 w-2 rounded-full', area.dot]} aria-hidden="true" />
+                {area.label}
+              </button>
+            ))
+          }
+        </div>
+        <div class="pestanas-paneles flex flex-col gap-8 p-6">
+          {
+            lawsByArea.map(({ area, laws }, index) => (
+              <div
+                role="tabpanel"
+                id={`materia-${area.id}`}
+                aria-labelledby={`materia-${area.id}-pestana`}
+                tabindex="0"
+                data-valor={area.id}
+                data-oculto={index === 0 ? undefined : ''}
+              >
+                <h3 class="sin-js mb-3 flex items-center gap-2 text-apoyo font-semibold text-tinta">
                   <span class:list={['h-2 w-2 rounded-full', area.dot]} aria-hidden="true" />
                   {area.label}
                 </h3>
-                <ul class="mt-3 space-y-1.5">
+                <ul class="grid grid-cols-1 gap-x-10 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-3">
                   {laws.map((law) => (
                     <li class="text-apoyo text-secundario">{law.name}</li>
                   ))}
                 </ul>
-              </section>
+              </div>
             ))
           }
         </div>
-
-        <details class="mt-2 rounded-xl bg-papel px-6 ring-1 ring-slate-200">
-          <summary class="flex items-center justify-between gap-4 py-4 text-apoyo font-semibold text-tinta">
-            Publicaciones oficiales y fechas de revisión
-            <Icon name="chevron-down" class="desplegable-indicador text-secundario" />
-          </summary>
-          <div class="overflow-x-auto border-t border-slate-200 py-4">
-            <table class="w-full min-w-[34rem] text-left text-nota">
-              <thead>
-                <tr class="border-b border-slate-200 text-secundario">
-                  <th scope="col" class="py-2 pr-4 font-semibold">Norma</th>
-                  <th scope="col" class="py-2 pr-4 font-semibold">Publicada por</th>
-                  <th scope="col" class="py-2 font-semibold">Última revisión</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-200">
-                {
-                  corpusManifest.laws.map((law) => (
-                    <tr>
-                      <th scope="row" class="py-2 pr-4 font-medium text-tinta">{law.name}</th>
-                      <td class="py-2 pr-4 text-secundario">{law.source.authority}</td>
-                      <td class="whitespace-nowrap py-2 text-secundario">{formatDate(law.source.officialLastCheckedAt)}</td>
-                    </tr>
-                  ))
-                }
-              </tbody>
-            </table>
-          </div>
-        </details>
       </div>
+
+      <details class="mt-6 rounded-xl bg-papel px-6 ring-1 ring-slate-200">
+        <summary class="flex items-center justify-between gap-4 py-4 text-apoyo font-semibold text-tinta">
+          Publicaciones oficiales y fechas de revisión
+          <Icon name="chevron-down" class="desplegable-indicador text-secundario" />
+        </summary>
+        <div class="overflow-x-auto border-t border-slate-200 py-4">
+          <table class="w-full min-w-[34rem] text-left text-nota">
+            <thead>
+              <tr class="border-b border-slate-200 text-secundario">
+                <th scope="col" class="py-2 pr-4 font-semibold">Norma</th>
+                <th scope="col" class="py-2 pr-4 font-semibold">Publicada por</th>
+                <th scope="col" class="py-2 font-semibold">Última revisión</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              {
+                corpusManifest.laws.map((law) => (
+                  <tr>
+                    <th scope="row" class="py-2 pr-4 font-medium text-tinta">{law.name}</th>
+                    <td class="py-2 pr-4 text-secundario">{law.source.authority}</td>
+                    <td class="whitespace-nowrap py-2 text-secundario">{formatDate(law.source.officialLastCheckedAt)}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
     </div>
   </section>
 
-  <!-- Audiencias y delimitación (§3) -->
+  <!-- Audiencias (§3). Título arriba y tres columnas a todo el ancho. -->
   <section id="para-quien" class="scroll-mt-20 bg-papel py-20 lg:py-seccion">
-    <div class="contenedor grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
-      <h2 class:list={[headingClass, 'lg:col-span-4']}>Para quién</h2>
-      <div class="lg:col-span-8">
-        <ul class="grid grid-cols-1 gap-x-10 gap-y-6 sm:grid-cols-2">
-          {
-            audiences.map((item) => (
-              <li class="border-t border-slate-200 pt-4">
-                <h3 class="text-cuerpo font-semibold text-tinta">{item.audience}</h3>
-                <p class="mt-1 text-apoyo text-secundario">{item.job}</p>
-              </li>
-            ))
-          }
-        </ul>
-
-        <h3 class="mt-14 font-editorial text-titulo-3 font-semibold text-tinta">Lo que no es</h3>
-        <ul class="mt-5 grid grid-cols-1 gap-x-10 gap-y-5 sm:grid-cols-2">
-          {
-            notThis.map((item) => (
-              <li class="flex gap-3">
-                <Icon name="x-circle" class="mt-1 h-4 w-4 shrink-0 text-slate-400" />
-                <p class="text-apoyo text-secundario">
-                  <strong class="font-semibold text-tinta">{item.title}</strong> {item.detail}
-                </p>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
+    <div class="contenedor">
+      <h2 class={headingClass}>Para quién</h2>
+      <ul class="mt-10 grid grid-cols-1 gap-x-12 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          audiences.map((item) => (
+            <li class="border-t border-slate-200 pt-4">
+              <h3 class="text-cuerpo font-semibold text-tinta">{item.audience}</h3>
+              <p class="mt-1 text-apoyo text-secundario">{item.job}</p>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </section>
 
-  <!-- Privacidad (§5.1 punto 7 y §5.3), en lenguaje de usuario -->
-  <section id="privacidad" class="scroll-mt-20 bg-papel pb-20 lg:pb-seccion">
-    <div class="contenedor grid grid-cols-1 gap-10 border-t border-slate-200 pt-20 lg:grid-cols-12 lg:gap-14 lg:pt-seccion">
-      <h2 class:list={[headingClass, 'lg:col-span-4']}>Privacidad</h2>
+  <!-- Delimitación (§3): franja propia entre las audiencias y la privacidad -->
+  <section aria-labelledby="lo-que-no-es-titulo" class="bg-operativo py-16 lg:py-20">
+    <div class="contenedor">
+      <h2 id="lo-que-no-es-titulo" class="font-editorial text-titulo-3 font-semibold text-tinta">Lo que no es</h2>
+      <ul class="mt-6 grid grid-cols-1 gap-x-12 gap-y-5 sm:grid-cols-2">
+        {
+          notThis.map((item) => (
+            <li class="flex gap-3">
+              <Icon name="x-circle" class="mt-1 h-4 w-4 shrink-0 text-slate-400" />
+              <p class="text-apoyo text-secundario">
+                <strong class="font-semibold text-tinta">{item.title}</strong> {item.detail}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
 
-      <div class="lg:col-span-8">
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div class="rounded-xl bg-operativo p-6 ring-1 ring-slate-200">
+  <!-- Privacidad (§5.1 punto 7 y §5.3), en lenguaje de usuario: lo que se queda y lo que sale, junto a la
+       pantalla de Configuración donde se elige la cuenta de inteligencia artificial. -->
+  <section id="privacidad" class="scroll-mt-20 bg-papel py-20 lg:py-seccion">
+    <div class="contenedor">
+      <h2 class={headingClass}>Privacidad</h2>
+      <div class="mt-10 grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
+        <div class="space-y-8 lg:col-span-5">
+          <div class="border-l-2 border-slate-300 pl-5">
             <h3 class="flex items-center gap-2.5 text-cuerpo font-semibold text-tinta">
               <Icon name="hard-drive" class="h-5 w-5 text-tinta" />
               Se queda en tu computadora
             </h3>
-            <ul class="mt-4 space-y-2.5">
+            <ul class="mt-3 space-y-2">
               {staysOnDevice.map((item) => <li class="text-apoyo text-secundario">{item}</li>)}
             </ul>
           </div>
-          <div class="rounded-xl bg-oro-suave/60 p-6 ring-1 ring-oro-borde/60">
+          <div class="border-l-2 border-oro pl-5">
             <h3 class="flex items-center gap-2.5 text-cuerpo font-semibold text-tinta">
               <Icon name="globe" class="h-5 w-5 text-oro-oscuro" />
               Sale sólo si tú lo decides
             </h3>
-            <ul class="mt-4 space-y-2.5">
+            <ul class="mt-3 space-y-2">
               {leavesDevice.map((item) => <li class="text-apoyo text-secundario">{item}</li>)}
             </ul>
           </div>
@@ -413,105 +487,136 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
         <ProductCapture
           base="/captures/inteligencia-artificial"
           alt="Captura real de Lex Corporativo Desktop en Configuración → Inteligencia artificial: eliges el proveedor y la clave de tu cuenta se guarda cifrada con tu usuario de Windows."
-          sizes="(min-width: 1200px) 47rem, (min-width: 1024px) 62vw, 100vw"
-          class="mt-10 shadow-card ring-1 ring-slate-200"
+          sizes="(min-width: 1200px) 41rem, (min-width: 1024px) 55vw, 100vw"
+          class="shadow-card ring-1 ring-slate-200 lg:col-span-7"
         />
       </div>
     </div>
   </section>
 
-  <!-- Ficha técnica: todos los datos técnicos en un solo lugar (§2, leídos de los manifiestos) -->
+  <!-- Ficha técnica: todos los datos técnicos en un solo lugar (§2, leídos de los manifiestos), en dos grupos -->
   <section id="ficha-tecnica" class="scroll-mt-20 bg-operativo py-20 lg:py-seccion">
-    <div class="contenedor grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
-      <h2 class:list={[headingClass, 'lg:col-span-4']}>Ficha técnica</h2>
+    <div class="contenedor">
+      <h2 class={headingClass}>Ficha técnica</h2>
 
-      <div class="lg:col-span-8">
-        <dl class="divide-y divide-slate-200 rounded-xl bg-papel px-6 ring-1 ring-slate-200">
-          {
-            techSheet.map((row) => (
-              <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3 sm:gap-6">
-                <dt class="text-apoyo text-secundario">{row.label}</dt>
-                <dd class="text-apoyo font-medium text-tinta sm:col-span-2">{row.value}</dd>
-              </div>
-            ))
-          }
-        </dl>
-
-        <details class="mt-6 rounded-xl bg-papel px-6 ring-1 ring-slate-200">
-          <summary class="flex items-center justify-between gap-4 py-4 text-apoyo font-semibold text-tinta">
-            Información para el área de sistemas
-            <Icon name="chevron-down" class="desplegable-indicador text-secundario" />
-          </summary>
-
-          <div class="space-y-8 border-t border-slate-200 py-6">
-            <dl class="grid grid-cols-1 gap-x-10 gap-y-5 sm:grid-cols-2">
-              {
-                technicalBlocks.map((block) => (
-                  <div>
-                    <dt class="text-apoyo font-semibold text-tinta">{block.title}</dt>
-                    <dd class="mt-1 text-nota text-secundario">{block.detail}</dd>
+      <div class="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {
+          techSheet.map((group) => (
+            <section aria-labelledby={`ficha-${group.id}`} class="rounded-xl bg-papel px-6 pt-5 ring-1 ring-slate-200">
+              <h3 id={`ficha-${group.id}`} class="text-cuerpo font-semibold text-tinta">
+                {group.title}
+              </h3>
+              <dl class="mt-2 divide-y divide-slate-200">
+                {group.rows.map((row) => (
+                  <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-5 sm:gap-6">
+                    <dt class="text-apoyo text-secundario sm:col-span-2">{row.label}</dt>
+                    <dd class="text-apoyo font-medium text-tinta sm:col-span-3">{row.value}</dd>
                   </div>
+                ))}
+              </dl>
+            </section>
+          ))
+        }
+      </div>
+
+      <details class="mt-6 rounded-xl bg-papel px-6 ring-1 ring-slate-200">
+        <summary class="flex items-center justify-between gap-4 py-4 text-apoyo font-semibold text-tinta">
+          Información para el área de sistemas
+          <Icon name="chevron-down" class="desplegable-indicador text-secundario" />
+        </summary>
+
+        <div class="space-y-8 border-t border-slate-200 py-6">
+          <dl class="grid grid-cols-1 gap-x-10 gap-y-5 sm:grid-cols-2">
+            {
+              technicalBlocks.map((block) => (
+                <div>
+                  <dt class="text-apoyo font-semibold text-tinta">{block.title}</dt>
+                  <dd class="mt-1 text-nota text-secundario">{block.detail}</dd>
+                </div>
+              ))
+            }
+          </dl>
+
+          <div>
+            <h3 class="text-apoyo font-semibold text-tinta">
+              Archivos en <code class="font-mono text-nota">%APPDATA%\Lex Corporativo</code>
+            </h3>
+            <div class="mt-3 overflow-x-auto">
+              <table class="w-full min-w-[32rem] text-left text-nota">
+                <tbody class="divide-y divide-slate-200">
+                  {
+                    localFiles.map((file) => (
+                      <tr>
+                        <th scope="row" class="py-2 pr-4 font-mono font-medium text-tinta">{file.path}</th>
+                        <td class="py-2 pr-4 text-secundario">{file.content}</td>
+                        <td class="py-2 text-secundario">{file.protection}</td>
+                      </tr>
+                    ))
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-apoyo font-semibold text-tinta">Modelos de inteligencia artificial que usa por omisión</h3>
+            <ul class="mt-3 divide-y divide-slate-200">
+              {
+                byokProviders.map((provider) => (
+                  <li class="flex flex-wrap items-baseline justify-between gap-2 py-2 text-nota">
+                    <span class="text-tinta">{provider.name}</span>
+                    <code class="font-mono text-secundario">{provider.defaultModel}</code>
+                  </li>
                 ))
               }
-            </dl>
-
-            <div>
-              <h3 class="text-apoyo font-semibold text-tinta">
-                Archivos en <code class="font-mono text-nota">%APPDATA%\Lex Corporativo</code>
-              </h3>
-              <div class="mt-3 overflow-x-auto">
-                <table class="w-full min-w-[32rem] text-left text-nota">
-                  <tbody class="divide-y divide-slate-200">
-                    {
-                      localFiles.map((file) => (
-                        <tr>
-                          <th scope="row" class="py-2 pr-4 font-mono font-medium text-tinta">{file.path}</th>
-                          <td class="py-2 pr-4 text-secundario">{file.content}</td>
-                          <td class="py-2 text-secundario">{file.protection}</td>
-                        </tr>
-                      ))
-                    }
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div>
-              <h3 class="text-apoyo font-semibold text-tinta">Modelos de inteligencia artificial que usa por omisión</h3>
-              <ul class="mt-3 divide-y divide-slate-200">
-                {
-                  byokProviders.map((provider) => (
-                    <li class="flex flex-wrap items-baseline justify-between gap-2 py-2 text-nota">
-                      <span class="text-tinta">{provider.name}</span>
-                      <code class="font-mono text-secundario">{provider.defaultModel}</code>
-                    </li>
-                  ))
-                }
-              </ul>
-            </div>
-
-            <p class="text-nota text-secundario">
-              Versión de las leyes: <code class="break-all font-mono">{corpusManifest.corpusVersion}</code>
-            </p>
+            </ul>
           </div>
-        </details>
-      </div>
-    </div>
-  </section>
 
-  <!-- Cierre: lista de espera (§5.1 punto 10 y §9 Fase 0) -->
-  <section id="lista-de-espera" class="scroll-mt-20 bg-tinta py-20 text-papel lg:py-seccion">
-    <div class="contenedor grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
-      <div class="lg:col-span-4">
-        <h2 class="font-editorial text-titulo-2 font-semibold text-papel">Lista de espera</h2>
-        <p class="mt-4 text-cuerpo text-slate-300">Te avisamos por correo cuando abra la venta.</p>
-        <p class="mt-4 text-apoyo text-slate-400">
-          La venta abre cuando el instalador tenga firma digital. Licencia por computadora, con pago único en pesos y factura.
-        </p>
-      </div>
-      <div class="lg:col-span-8">
-        <WaitlistForm />
-      </div>
+          <p class="text-nota text-secundario">
+            Versión de las leyes: <code class="break-all font-mono">{corpusManifest.corpusVersion}</code>
+          </p>
+        </div>
+      </details>
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  // Pestañas accesibles (patrón WAI-ARIA, con flechas, Inicio y Fin). Los grupos con el mismo `data-pestanas`
+  // cambian juntos: elegir «Con IA» en un paso de «Cómo funciona» lo aplica a los cuatro.
+  const seleccionar = (nombre: string, valor: string) => {
+    for (const grupo of document.querySelectorAll<HTMLElement>(`[data-pestanas="${nombre}"]`)) {
+      for (const pestana of grupo.querySelectorAll<HTMLElement>('[role="tab"]')) {
+        const activa = pestana.dataset.valor === valor;
+        pestana.setAttribute('aria-selected', String(activa));
+        pestana.tabIndex = activa ? 0 : -1;
+      }
+      for (const panel of grupo.querySelectorAll<HTMLElement>('[role="tabpanel"]')) {
+        panel.toggleAttribute('data-oculto', panel.dataset.valor !== valor);
+      }
+    }
+  };
+
+  for (const grupo of document.querySelectorAll<HTMLElement>('[data-pestanas]')) {
+    const nombre = grupo.dataset.pestanas ?? '';
+    const pestanas = [...grupo.querySelectorAll<HTMLElement>('[role="tab"]')];
+
+    pestanas.forEach((pestana, indice) => {
+      pestana.addEventListener('click', () => seleccionar(nombre, pestana.dataset.valor ?? ''));
+      pestana.addEventListener('keydown', (evento) => {
+        const destinos: Record<string, number> = {
+          ArrowRight: indice + 1,
+          ArrowLeft: indice - 1,
+          Home: 0,
+          End: pestanas.length - 1,
+        };
+        const destino = destinos[evento.key];
+        if (destino === undefined) return;
+        evento.preventDefault();
+        const siguiente = pestanas[(destino + pestanas.length) % pestanas.length];
+        siguiente.focus();
+        seleccionar(nombre, siguiente.dataset.valor ?? '');
+      });
+    });
+  }
+</script>
