@@ -144,9 +144,9 @@ No se crea `/cuenta` en la fase 1. Una cuenta decorativa añade fricción y prom
 ### 5.1 Inicio (`/`)
 
 1. **Navegación**: logo, seis secciones, acceso a documentación, CTA.
-2. **Hero**: el logotipo oficial (lockup apilado) como protagonista, sin titular publicitario. Una línea descriptiva en lenguaje cotidiano: "Consulta leyes, revisa documentos y redacta contratos desde un programa instalado en tu computadora.", con una segunda línea de público: "Para equipos legales, fiscales y de comercio exterior en México." Acción: Comprar licencia (Fase 0: Unirme a la lista de espera). Visual: captura real del Portafolio o de un resultado con fuentes citadas. Nunca un dashboard inventado.
+2. **Hero**: el logotipo oficial (lockup apilado) como protagonista, sin titular publicitario. Una línea descriptiva en lenguaje cotidiano: "Consulta leyes, revisa documentos y redacta contratos desde un programa instalado en tu computadora.", con una segunda línea de público: "Para equipos legales, fiscales y de comercio exterior en México." Acción: Comprar licencia (Fase 0: Unirme a la lista de espera). La portada cabe en una pantalla y no lleva captura: las capturas reales se muestran grandes en el recorrido de «Cómo funciona». Nunca un dashboard inventado.
 3. **Franja de confianza** (cuatro afirmaciones demostrables): corpus, portafolio y búsqueda locales · corpus jurídico gobernado (16 ordenamientos, cifra leída del manifiesto) · BYOK opcional y visible · trazabilidad de fuentes y ejecución.
-4. **Flujo de valor** (sección «Cómo funciona»): Consultar → Revisar → Redactar → Conservar y entregar. Cada paso: captura real, resultado esperado, qué hace sin y con inteligencia artificial, y qué dato permanece en el equipo.
+4. **Flujo de valor** (sección «Cómo funciona»): Consultar → Revisar → Redactar → Conservar y entregar. Cada paso: captura real, resultado esperado, qué hace sin y con inteligencia artificial, y qué dato permanece en el equipo. En escritorio es un recorrido de una pantalla por paso: la ventana de la app ocupa el ancho disponible y el scroll se alinea con cada paso sin tomar el control de la rueda. En móvil, los pasos van en columna.
 5. **Capacidades por resultado**: consulta normativa con fuentes · revisión documental con hallazgos · contratos y documentos desde plantillas · preparación fiscal y aduanera · portafolio local y continuidad · exportación y trazabilidad. RAG, embeddings y LanceDB se explican en Seguridad, no aquí.
 6. **Soluciones por equipo**: seis tarjetas (§3).
 7. **Seguridad y privacidad** (resumen con enlace): qué ocurre en el equipo, qué cambia con BYOK, qué necesita internet.
@@ -156,7 +156,7 @@ No se crea `/cuenta` en la fase 1. Una cuenta decorativa añade fricción y prom
 
 ### 5.2 Producto
 
-Una página por módulo con: para qué sirve, cómo se usa en tres pasos, qué funciona sin clave de IA y qué requiere BYOK, captura real a 1400 × 900, límites explícitos. Textos clave que deben respetarse:
+Una página por módulo con: para qué sirve, cómo se usa en tres pasos, qué funciona sin clave de IA y qué requiere BYOK, captura real de la ventana de la app (proporción 1400:824), límites explícitos. Textos clave que deben respetarse:
 
 - Buscador normativo: recupera artículos del corpus local por materia; con IA conectada añade una correlación explicada; sin resultados suficientes se abstiene.
 - Auditar documentos: sin clave, "revisión básica por reglas: detecta menciones y estructura; no interpreta ni valida la legalidad"; con clave, revisión con IA cuyas afirmaciones citan `FUENTE_ID` del corpus o fragmentos del documento, validadas localmente. Formatos: PDF, DOCX, XML (CFDI), TXT, Markdown, hasta 20 MB.
@@ -246,11 +246,11 @@ El oro es acento, nunca fondo dominante. Esquinas moderadas; evitar la estética
 
 - Isotipo: balanza geométrica dorada sobre eje vertical. Lockup con "Lex Corporativo" y leyenda "Sistema de Inteligencia Jurídica" (con acento; la imagen actual de la app lo omite y debe rehacerse).
 - Antes del desarrollo: SVG del isotipo y del lockup, variantes monocromáticas y sobre fondo claro/oscuro, favicon y OpenGraph. No reconstruir el símbolo con CSS.
-- Iconos lineales Lucide; sin emojis; sin fotografía de mazos, tribunales ni apretones de manos. Priorizar capturas reales del producto a 1400 × 900 que correspondan a la versión descargable.
+- Iconos lineales Lucide; sin emojis; sin fotografía de mazos, tribunales ni apretones de manos. Priorizar capturas reales de la ventana de la app, con su barra de título, recortadas a proporción 1400:824 y publicadas a 1400 × 824 y 1900 × 1118, que correspondan a la versión descargable.
 
 ### Componentes
 
-Barra de navegación sobria y estable · hero con captura real · tarjetas con borde discreto y sombra contenida · franja de confianza · pasos del flujo · tabla de precios · bloque de descarga con hash copiable · FAQ en acordeón accesible · formulario de soporte · pie con legales, versión publicada y estado de soporte.
+Barra de navegación sobria y estable · hero con el lockup oficial · recorrido por pantallas con capturas reales · tarjetas con borde discreto y sombra contenida · franja de confianza · pasos del flujo · tabla de precios · bloque de descarga con hash copiable · FAQ en acordeón accesible · formulario de soporte · pie con legales, versión publicada y estado de soporte.
 
 ### Voz
 
@@ -372,7 +372,7 @@ Recabar datos fiscales en el checkout; emitir CFDI 4.0. Fase 1: emisión manual 
 
 - Logo SVG (isotipo y lockup), variantes monocromáticas, favicon, OpenGraph; leyenda con acento.
 - Fuentes autoalojadas con licencia.
-- Capturas desktop a 1400 × 900 de: Buscador con resultados y fuentes, Auditar con hallazgos y citas, Redactor con plantilla y exportación, Portafolio con asuntos, Configuración → Datos y privacidad. Deben corresponder a la versión descargable.
+- Capturas de la ventana de la app en proporción 1400:824 (se publican a 1400 × 824 y 1900 × 1118) de: Buscador con resultados y fuentes, Auditar con hallazgos y citas, Redactor con plantilla y exportación, Portafolio con asuntos, Configuración → Datos y privacidad. Deben corresponder a la versión descargable.
 - Video o secuencia de 30–60 s: consulta → revisión → redacción → exportación.
 - Diagrama de privacidad validado por ingeniería (base: `docs/piloto/datos-y-privacidad-piloto.md` y `docs/auditorias/seguridad-2026-10-19.md`).
 - Requisitos de sistema medidos (base: auditoría de rendimiento y smoke test del piloto).

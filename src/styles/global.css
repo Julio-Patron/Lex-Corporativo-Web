@@ -84,20 +84,39 @@
     transform: rotate(180deg);
   }
 
-  /* Cambio de paso en el flujo: la captura nueva aparece con un fundido breve */
-  .flujo-panel:not([hidden]) {
-    animation: flujo-aparecer 0.25s ease-out;
+  /* Recorrido por la app («Cómo funciona»): en móvil cada paso va en columna, como el resto de las secciones */
+  .pantalla-reticula {
+    @apply mx-auto grid w-full max-w-[75rem] grid-cols-1 gap-8 px-4 py-14 sm:px-6;
+  }
+
+  /* En escritorio, una pantalla por paso: el texto se alinea con la retícula de las demás secciones
+     y la ventana de la app ocupa el resto hasta el margen derecho, sin pasar del alto de la ventana. */
+  @media (min-width: 1024px) {
+    .pantalla {
+      scroll-margin-top: 4.5rem;
+    }
+    .pantalla-reticula {
+      max-width: none;
+      min-height: calc(100svh - 4.5rem);
+      grid-template-columns: clamp(16rem, 24vw, 21rem) minmax(0, 1fr);
+      align-items: center;
+      column-gap: 3rem;
+      padding: 1.5rem 2rem 1.5rem max(2rem, calc((100% - 75rem) / 2 + 2rem));
+    }
+    .pantalla-captura {
+      max-width: calc((100svh - 7.5rem) * 1400 / 824);
+    }
   }
 }
 
-@keyframes flujo-aparecer {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
+/* El scroll se alinea con cada pantalla del recorrido sólo si cabe y el usuario no pidió reducir el movimiento.
+   `proximity` no retiene: fuera del recorrido el scroll es libre. */
+@media (min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-snap-type: y proximity;
   }
-  to {
-    opacity: 1;
-    transform: none;
+  .pantalla {
+    scroll-snap-align: start;
   }
 }
 

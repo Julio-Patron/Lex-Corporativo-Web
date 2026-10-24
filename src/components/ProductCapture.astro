@@ -1,25 +1,32 @@
 ---
-/** Captura real de la aplicación a 1400 × 900 servida en AVIF, WebP y PNG (§6, §10). */
+/**
+ * Captura real de la ventana de la app (§6, §10), proporción 1400:824.
+ * AVIF y WebP a 1400 y 1900 px de ancho; PNG a 1400 px como respaldo.
+ */
 interface Props {
-  /** Ruta sin extensión, p. ej. `/captures/portafolio-1400x900`. */
+  /** Ruta sin tamaño ni extensión, p. ej. `/captures/portafolio`. */
   base: string;
   alt: string;
-  /** La captura principal de la portada se carga de inmediato (LCP). */
+  /** Ancho con que se muestra, para que el navegador elija 1400 o 1900 px. */
+  sizes?: string;
+  /** La captura principal de la página se carga de inmediato (LCP). */
   priority?: boolean;
   class?: string;
 }
 
-const { base, alt, priority = false, class: className } = Astro.props;
+const { base, alt, sizes = '(min-width: 1024px) 66vw, 100vw', priority = false, class: className } = Astro.props;
+
+const srcset = (format: 'avif' | 'webp') => `${base}-1400x824.${format} 1400w, ${base}-1900x1118.${format} 1900w`;
 ---
 
 <picture class:list={['block overflow-hidden rounded-xl', className]}>
-  <source srcset={`${base}.avif`} type="image/avif" />
-  <source srcset={`${base}.webp`} type="image/webp" />
+  <source srcset={srcset('avif')} sizes={sizes} type="image/avif" />
+  <source srcset={srcset('webp')} sizes={sizes} type="image/webp" />
   <img
-    src={`${base}.png`}
+    src={`${base}-1400x824.png`}
     alt={alt}
     width="1400"
-    height="900"
+    height="824"
     loading={priority ? 'eager' : 'lazy'}
     fetchpriority={priority ? 'high' : 'auto'}
     decoding={priority ? 'sync' : 'async'}

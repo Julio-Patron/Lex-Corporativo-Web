@@ -16,8 +16,8 @@ De acuerdo con las secciones **§2**, **§9** y **§12** de la especificación, 
   - `og-image.svg` / `og-image.png` y `public/favicon.svg`.
 - **Tipografías autoalojadas con licencia OFL (`public/fonts/`)**:
   - **Petrona Variable** (editorial) y **Manrope Variable** (operativa) servidas localmente en `WOFF2` con `font-display: swap`, sin depender de Google Fonts en tiempo de ejecución.
-- **Capturas reales a `1400 × 900` (`public/captures/`)**:
-  - Servidas en formatos `AVIF`, `WebP` y `PNG` (`corpus-normativo`, `auditar-documento`, `redactor-plantillas`, `portafolio`, `datos-privacidad`, `buscador-normativo`).
+- **Capturas reales de la ventana de la app (`public/captures/`)**:
+  - Proporción 1400:824, en `AVIF` y `WebP` a 1400 y 1900 px y `PNG` a 1400 px (`leyes`, `auditar`, `modelo-contrato`, `portafolio`, `inteligencia-artificial`).
 
 ## Comandos
 

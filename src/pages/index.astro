@@ -55,8 +55,8 @@ const workflowSteps = [
     withoutAi: `Búsqueda en las ${lawCount} normas y lectura completa de cada una.`,
     withAi: 'Te explica cómo se relacionan los artículos. Si las leyes no lo respaldan, te lo dice en lugar de inventar.',
     onDevice: 'Las leyes vienen instaladas en tu computadora.',
-    captureBase: '/captures/buscador-normativo-1400x900',
-    captureAlt: 'Captura real de Lex Corporativo Desktop en el Buscador normativo, con filtros por materia y campo de consulta.',
+    captureBase: '/captures/leyes',
+    captureAlt: `Captura real de Lex Corporativo Desktop en la vista Leyes, con ${lawCount} leyes y reglamentos, ${provisionCount} artículos y reglas, filtros por materia y enlace al texto oficial de cada ley.`,
   },
   {
     id: 'revisar',
@@ -65,9 +65,9 @@ const workflowSteps = [
     withoutAi: 'Revisión básica: señala qué temas y apartados contiene el documento. No opina sobre si es legal.',
     withAi: 'Revisión a fondo: cada observación indica el artículo o la parte de tu documento en que se apoya.',
     onDevice: 'Las copias de trabajo de tu documento se borran al terminar.',
-    captureBase: '/captures/auditar-documento-1400x900',
+    captureBase: '/captures/auditar',
     captureAlt:
-      'Captura real de Lex Corporativo Desktop en la vista Auditar documento, con selección de materias y alcance de la revisión básica sin IA.',
+      'Captura real de Lex Corporativo Desktop en Auditar durante una revisión con IA: leyendo, identificando cláusulas, buscando artículos, revisando y comprobando citas.',
   },
   {
     id: 'redactar',
@@ -76,8 +76,9 @@ const workflowSteps = [
     withoutAi: 'Modelos editables. Si el programa se cierra, recuperas lo que estabas escribiendo.',
     withAi: 'Redacta el documento completo a partir del modelo, marca los datos que faltan y lista al final los artículos que lo sustentan.',
     onDevice: 'Tus borradores se guardan protegidos en tu computadora.',
-    captureBase: '/captures/redactor-plantillas-1400x900',
-    captureAlt: 'Captura real de Lex Corporativo Desktop con una plantilla de Acta Constitutiva (SAPI) con campos estructurados.',
+    captureBase: '/captures/modelo-contrato',
+    captureAlt:
+      'Captura real de Lex Corporativo Desktop con el modelo de Contrato Individual de Trabajo por Tiempo Indeterminado, los datos que pide y las opciones Abrir documento sin IA y Personalizar con IA.',
   },
   {
     id: 'conservar',
@@ -86,8 +87,8 @@ const workflowSteps = [
     withoutAi: 'Tú decides cuánto tiempo se guardan: 30 días, 90 días o hasta que los borres. Copia de seguridad con contraseña.',
     withAi: 'Cada documento conserva sus citas a la ley.',
     onDevice: 'Tus asuntos sólo se abren con tu usuario de Windows.',
-    captureBase: '/captures/portafolio-1400x900',
-    captureAlt: 'Captura real de Lex Corporativo Desktop en el Portafolio local del Estudio Jurídico.',
+    captureBase: '/captures/portafolio',
+    captureAlt: 'Captura real de Lex Corporativo Desktop en el Portafolio, con los documentos y revisiones guardados en el equipo y su descarga en PDF y Word.',
   },
 ];
 
@@ -200,13 +201,6 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
           Ver cómo funciona
         </a>
       </div>
-
-      <ProductCapture
-        base="/captures/corpus-normativo-1400x900"
-        alt={`Captura real de Lex Corporativo Desktop en el Corpus normativo, con ${lawCount} normas y ${provisionCount} artículos y reglas.`}
-        priority
-        class="mt-16 w-full max-w-[60rem] shadow-elevated ring-1 ring-white/10"
-      />
     </div>
   </section>
 
@@ -227,72 +221,52 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
     </ul>
   </section>
 
-  <!-- Cómo funciona: cuatro pasos con captura, qué hace sin y con IA, y qué se queda en el equipo (§5.1 punto 4) -->
-  <section id="como-funciona" class="scroll-mt-20 bg-papel py-20 lg:py-seccion">
-    <div class="contenedor grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
-      <div class="lg:col-span-4">
-        <h2 class={headingClass}>Cómo funciona</h2>
-        <div
-          role="tablist"
-          aria-label="Pasos de trabajo"
-          aria-orientation="vertical"
-          class="mt-8 grid grid-cols-2 gap-2 lg:grid-cols-1"
-          data-flujo-tabs
-        >
-          {
-            workflowSteps.map((step, index) => (
-              <button
-                type="button"
-                role="tab"
-                id={`flujo-tab-${step.id}`}
-                aria-controls={`flujo-panel-${step.id}`}
-                aria-selected={index === 0 ? 'true' : 'false'}
-                tabindex={index === 0 ? 0 : -1}
-                class="flex items-center gap-3 rounded-xl px-4 py-3.5 text-left text-cuerpo font-semibold text-secundario ring-1 ring-transparent transition-colors hover:bg-operativo hover:text-tinta aria-selected:bg-operativo aria-selected:text-tinta aria-selected:ring-slate-200"
-              >
-                <span class="tabular-nums text-oro-oscuro">{index + 1}</span>
-                {step.verb}
-              </button>
-            ))
-          }
-        </div>
-      </div>
-
-      <div class="lg:col-span-8">
-        {
-          workflowSteps.map((step, index) => (
-            <div
-              role="tabpanel"
-              id={`flujo-panel-${step.id}`}
-              aria-labelledby={`flujo-tab-${step.id}`}
-              hidden={index !== 0}
-              class="flujo-panel"
-            >
-              <p class="text-entrada text-tinta">{step.result}</p>
+  <!-- Cómo funciona: una pantalla por paso con la ventana real de la app, qué hace sin y con IA, y qué se queda
+       en el equipo (§5.1 punto 4). En escritorio cada paso ocupa el alto de la ventana; en móvil van en columna. -->
+  <section id="como-funciona" aria-labelledby="como-funciona-titulo" class="scroll-mt-[4.5rem] bg-papel">
+    <h2 id="como-funciona-titulo" class="sr-only">Cómo funciona</h2>
+    <ol>
+      {
+        workflowSteps.map((step, index) => (
+          <li id={`paso-${step.id}`} class="pantalla border-t border-slate-200 first:border-t-0">
+            <div class="pantalla-reticula">
+              <div>
+                <p class="text-nota font-semibold text-secundario">
+                  Cómo funciona · Paso {index + 1} de {workflowSteps.length}
+                </p>
+                <div class="mt-3 flex gap-1.5" aria-hidden="true">
+                  {workflowSteps.map((_, other) => (
+                    <span class:list={['h-1 w-8 rounded-full', other <= index ? 'bg-oro-oscuro' : 'bg-slate-200']} />
+                  ))}
+                </div>
+                <h3 class="mt-5 font-editorial text-titulo-2 font-semibold text-tinta">{step.verb}</h3>
+                <p class="mt-3 text-entrada text-tinta">{step.result}</p>
+                <dl class="mt-5 space-y-4">
+                  <div class="border-l-2 border-slate-300 pl-4">
+                    <dt class="text-nota font-semibold text-tinta">Sin inteligencia artificial</dt>
+                    <dd class="mt-1 text-apoyo text-secundario">{step.withoutAi}</dd>
+                  </div>
+                  <div class="border-l-2 border-oro pl-4">
+                    <dt class="text-nota font-semibold text-tinta">Con inteligencia artificial</dt>
+                    <dd class="mt-1 text-apoyo text-secundario">{step.withAi}</dd>
+                  </div>
+                </dl>
+                <p class="mt-5 flex items-start gap-2 text-apoyo text-secundario">
+                  <Icon name="lock" class="mt-[0.2em] h-4 w-4 shrink-0" />
+                  {step.onDevice}
+                </p>
+              </div>
               <ProductCapture
                 base={step.captureBase}
                 alt={step.captureAlt}
-                class="mt-6 shadow-card ring-1 ring-slate-200"
+                sizes="(min-width: 1024px) 62vw, 100vw"
+                class="pantalla-captura shadow-elevated ring-1 ring-slate-200"
               />
-              <dl class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div class="rounded-xl bg-operativo p-4 ring-1 ring-slate-200">
-                  <dt class="text-nota font-semibold text-tinta">Sin inteligencia artificial</dt>
-                  <dd class="mt-1 text-apoyo text-secundario">{step.withoutAi}</dd>
-                </div>
-                <div class="rounded-xl bg-oro-suave/60 p-4 ring-1 ring-oro-borde/60">
-                  <dt class="text-nota font-semibold text-tinta">Con inteligencia artificial</dt>
-                  <dd class="mt-1 text-apoyo text-secundario">{step.withAi}</dd>
-                </div>
-              </dl>
-              <p class="mt-4 flex items-start gap-2 text-apoyo text-secundario">
-                <Icon name="lock" class="mt-[0.2em] h-4 w-4 shrink-0" />
-                {step.onDevice}
-              </p>
             </div>
-          ))
-        }
-      </div>
-    </div>
+          </li>
+        ))
+      }
+    </ol>
   </section>
 
   <!-- Seis capacidades por resultado (§5.1 punto 5 y §9 Fase 0) -->
@@ -437,8 +411,9 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
         </div>
 
         <ProductCapture
-          base="/captures/datos-privacidad-1400x900"
-          alt="Captura real de Lex Corporativo Desktop en Configuración → Datos y privacidad, con la conservación del portafolio, la privacidad estricta y los componentes locales."
+          base="/captures/inteligencia-artificial"
+          alt="Captura real de Lex Corporativo Desktop en Configuración → Inteligencia artificial: eliges el proveedor y la clave de tu cuenta se guarda cifrada con tu usuario de Windows."
+          sizes="(min-width: 1200px) 47rem, (min-width: 1024px) 62vw, 100vw"
           class="mt-10 shadow-card ring-1 ring-slate-200"
         />
       </div>
@@ -539,43 +514,4 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
       </div>
     </div>
   </section>
-
-  <script>
-    // Pestañas de «Cómo funciona» (patrón WAI-ARIA Tabs con flechas, Inicio y Fin).
-    const tablist = document.querySelector<HTMLElement>('[data-flujo-tabs]');
-    if (tablist) {
-      const tabs = Array.from(tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
-
-      const select = (tab: HTMLButtonElement) => {
-        for (const other of tabs) {
-          const selected = other === tab;
-          other.setAttribute('aria-selected', String(selected));
-          other.tabIndex = selected ? 0 : -1;
-          const panel = document.getElementById(other.getAttribute('aria-controls') ?? '');
-          if (panel) panel.hidden = !selected;
-        }
-      };
-
-      tabs.forEach((tab, index) => {
-        tab.addEventListener('click', () => select(tab));
-        tab.addEventListener('keydown', (event) => {
-          const last = tabs.length - 1;
-          const target =
-            event.key === 'ArrowDown' || event.key === 'ArrowRight'
-              ? tabs[index === last ? 0 : index + 1]
-              : event.key === 'ArrowUp' || event.key === 'ArrowLeft'
-                ? tabs[index === 0 ? last : index - 1]
-                : event.key === 'Home'
-                  ? tabs[0]
-                  : event.key === 'End'
-                    ? tabs[last]
-                    : null;
-          if (!target) return;
-          event.preventDefault();
-          select(target);
-          target.focus();
-        });
-      });
-    }
-  </script>
 </BaseLayout>
