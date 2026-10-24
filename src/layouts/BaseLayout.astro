@@ -15,7 +15,7 @@ const {
   canonicalPath = Astro.url.pathname,
 } = Astro.props;
 
-const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? 'https://lexcorporativo.mx';
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? 'https://lexcorporativo.com.mx';
 const canonicalUrl = `${siteUrl}${canonicalPath === '/' ? '' : canonicalPath}`;
 const ogImageUrl = `${siteUrl}/brand/og-image.png`;
 

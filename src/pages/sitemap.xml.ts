@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 
 export const GET: APIRoute = ({ site }) => {
-  const baseUrl = site?.toString().replace(/\/$/, '') ?? 'https://lexcorporativo.mx';
+  const baseUrl = site?.toString().replace(/\/$/, '') ?? 'https://lexcorporativo.com.mx';
   const lastMod = '2026-10-19';
   const pages = [
     { path: '/', priority: '1.0' },

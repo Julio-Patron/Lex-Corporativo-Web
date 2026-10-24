@@ -29,6 +29,6 @@
     "manifestSha256": "64c0719b9b10c43403b30a252cbc0a819422eead59a24892f6760dc8cd4b1a34"
   },
   "byokProviders": ["gemini", "openai", "anthropic"],
-  "releaseNotesUrl": "https://lexcorporativo.mx/recursos/notas-de-version#1-0-0-rc-19",
+  "releaseNotesUrl": "https://lexcorporativo.com.mx/recursos/notas-de-version#1-0-0-rc-19",
   "supportStatus": "pilot"
 }
