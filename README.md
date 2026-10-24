@@ -2,9 +2,9 @@
 
 Repositorio del sitio web comercial de **Lex Corporativo Desktop**, construido conforme a la especificación del sitio (documento interno, no versionado; el código la cita por sección: §2, §7…).
 
-## Estado actual: Fase 0 (Lista de espera)
+## Estado actual: Fase 0 (sin venta)
 
-De acuerdo con las secciones **§2**, **§9** y **§12** de la especificación, mientras el instalador comercial se encuentre pendiente de certificado de firma de código (`signed: false`), el sitio opera en **Fase 0: Lista de espera**:
+De acuerdo con las secciones **§2**, **§9** y **§12** de la especificación, mientras el instalador comercial se encuentre pendiente de certificado de firma de código (`signed: false`), el sitio opera en **Fase 0: sin venta**:
 
 - **Sin precios ni descarga pública** de binarios sin firma.
 - **Datos leídos dinámicamente de manifiestos** (las cifras vigentes viven sólo ahí; no se copian a mano):

@@ -89,24 +89,42 @@
     @apply mx-auto grid w-full max-w-[75rem] grid-cols-1 gap-8 px-4 py-14 sm:px-6;
   }
 
-  /* En escritorio, una pantalla por paso: el texto se alinea con la retícula de las demás secciones
-     y la ventana de la app ocupa el resto hasta el margen derecho, sin pasar del alto de la ventana. */
+  /* En escritorio, una pantalla por paso dentro de la misma retícula que las demás secciones (75rem):
+     la ventana de la app ocupa el resto de la fila sin salirse del margen ni pasar del alto de la ventana. */
   @media (min-width: 1024px) {
     .pantalla {
       scroll-margin-top: 4.5rem;
     }
     .pantalla-reticula {
-      max-width: none;
       min-height: calc(100svh - 4.5rem);
       grid-template-columns: clamp(16rem, 24vw, 21rem) minmax(0, 1fr);
       align-items: center;
       column-gap: 3rem;
-      padding: 1.5rem 2rem 1.5rem max(2rem, calc((100% - 75rem) / 2 + 2rem));
+      padding: 1.5rem 2rem;
     }
     .pantalla-captura {
       max-width: calc((100svh - 7.5rem) * 1400 / 824);
     }
   }
+}
+
+/* Pestañas («Sin IA | Con IA» de cada paso y materias de las leyes). Sin JavaScript se ven todos los paneles,
+   cada uno con su título (.sin-js), y no se muestran los selectores. Con JavaScript los paneles comparten
+   la misma celda: el alto lo fija el panel más largo y cambiar de pestaña no mueve la página. */
+html:not(.js) .pestanas-lista {
+  display: none;
+}
+.js .sin-js {
+  display: none;
+}
+.js .pestanas-paneles {
+  display: grid;
+}
+.js .pestanas-paneles > [role='tabpanel'] {
+  grid-area: 1 / 1;
+}
+.js .pestanas-paneles > [data-oculto] {
+  visibility: hidden;
 }
 
 /* El scroll se alinea con cada pantalla del recorrido sólo si cabe y el usuario no pidió reducir el movimiento.
