@@ -1,6 +1,6 @@
 # Lex-Corp-Web — Sitio Web Comercial de Lex Corporativo Desktop
 
-Repositorio del sitio web comercial de **Lex Corporativo Desktop** construido conforme a [`ESPECIFICACION-SITIO-WEB.md`](./ESPECIFICACION-SITIO-WEB.md).
+Repositorio del sitio web comercial de **Lex Corporativo Desktop**, construido conforme a la especificación del sitio (documento interno, no versionado; el código la cita por sección: §2, §7…).
 
 ## Estado actual: Fase 0 (Lista de espera)
 
