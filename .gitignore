@@ -1,7 +1,13 @@
+# Repositorio comercial: sólo se versiona el sitio, su configuración y su validación.
+# Los documentos de trabajo, herramientas y archivos personales se quedan en el equipo.
+
 # Dependencias y build
 node_modules/
 dist/
 .astro/
+.vercel/
+.netlify/
+*.tsbuildinfo
 
 # Variables de entorno
 .env
@@ -16,6 +22,36 @@ dist/
 *.zip
 *.7z
 
+# Documentos de trabajo: especificación, instrucciones de asistentes, diseños y auditorías
+/ESPECIFICACION-SITIO-WEB.md
+/CLAUDE.md
+/CLAUDE.local.md
+/AGENTS.md
+/docs/
+/reviews/
+
+# Herramientas de desarrollo y asistentes
+.claude/
+.playwright-mcp/
+.vscode/
+.idea/
+*.code-workspace
+
+# Capturas: sólo las procesadas ({nombre}-1400x824.* y {nombre}-1900x1118.*);
+# las originales que se dejan aquí para procesar no se versionan.
+/public/captures/*
+!/public/captures/*-1400x824.*
+!/public/captures/*-1900x1118.*
+
+# Registros y temporales
+*.log
+.cache/
+*.tmp
+*.bak
+*.swp
+*~
+
 # Sistema operativo
 .DS_Store
 Thumbs.db
+desktop.ini
