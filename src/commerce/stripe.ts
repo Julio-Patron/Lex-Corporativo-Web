@@ -1,0 +1,85 @@
+// Stripe Checkout para la licencia perpetua: sesión de pago, datos de la compra y precio publicado.
+// Sólo se usa en el servidor; la clave de Stripe nunca llega al navegador.
+import Stripe from 'stripe';
+import type { LicenseOrder } from './license';
+
+export const STRIPE_API_VERSION = '2026-09-30.endive';
+
+/** Más computadoras se cotizan por correo. */
+export const MAX_LICENSES_PER_ORDER = 10;
+
+/** Campo de Checkout con el nombre que aparecerá en la licencia (Configuración › Licencia de la app). */
+export const HOLDER_FIELD_KEY = 'titular';
+
+export function createStripe(secretKey: string): Stripe {
+  return new Stripe(secretKey, { apiVersion: STRIPE_API_VERSION, appInfo: { name: 'Lex Corporativo Web' } });
+}
+
+export function checkoutSessionParams({ origin, priceId }: { origin: string; priceId: string }): Stripe.Checkout.SessionCreateParams {
+  return {
+    mode: 'payment',
+    line_items: [
+      { price: priceId, quantity: 1, adjustable_quantity: { enabled: true, minimum: 1, maximum: MAX_LICENSES_PER_ORDER } },
+    ],
+    customer_creation: 'always',
+    billing_address_collection: 'required',
+    // RFC para la factura (CFDI), que se emite aparte.
+    tax_id_collection: { enabled: true },
+    custom_fields: [
+      {
+        key: HOLDER_FIELD_KEY,
+        label: { type: 'custom', custom: 'Titular de la licencia (persona o empresa)' },
+        type: 'text',
+        text: { minimum_length: 2, maximum_length: 120 },
+      },
+    ],
+    payment_intent_data: { description: 'Licencia perpetua de Lex Corporativo' },
+    locale: 'es-419',
+    success_url: `${origin}/comprar/gracias?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${origin}/#licencia`,
+    integration_identifier: 'lexcorp_web_licencia_qmtrvbka',
+  };
+}
+
+/** Número de computadoras de la compra; requiere la sesión con `line_items` expandido. */
+export function sessionQuantity(session: Stripe.Checkout.Session): number {
+  return (session.line_items?.data ?? []).reduce((total, item) => total + (item.quantity ?? 0), 0);
+}
+
+export function orderFromSession(session: Stripe.Checkout.Session): LicenseOrder {
+  const holderField = session.custom_fields?.find((field) => field.key === HOLDER_FIELD_KEY)?.text?.value;
+  const email = session.customer_details?.email ?? null;
+  return {
+    sessionId: session.id,
+    createdAt: session.created,
+    holder: holderField?.trim() || session.customer_details?.business_name || session.customer_details?.name || email || '',
+    email,
+    quantity: sessionQuantity(session),
+  };
+}
+
+/** Pagada, o sin cobro pendiente (por ejemplo, con un cupón del 100 %). */
+export function isPaid(session: Stripe.Checkout.Session): boolean {
+  return session.status === 'complete' && session.payment_status !== 'unpaid';
+}
+
+export interface LicenseOffer {
+  /** Importe con IVA, en pesos. */
+  amount: number;
+  productName: string;
+}
+
+/** Lee el precio publicado en Stripe; los importes nunca se escriben a mano en el sitio. */
+export async function getLicenseOffer(stripe: Stripe, priceId: string): Promise<LicenseOffer> {
+  const price = await stripe.prices.retrieve(priceId, { expand: ['product'] });
+  const problems = [
+    !price.active && 'no está activo',
+    price.type !== 'one_time' && 'no es de pago único',
+    price.currency !== 'mxn' && 'no está en pesos',
+    price.tax_behavior !== 'inclusive' && 'no incluye el IVA (tax_behavior: inclusive)',
+    price.unit_amount === null && 'no tiene importe fijo',
+  ].filter(Boolean);
+  if (problems.length > 0) throw new Error(`El precio ${priceId} de Stripe ${problems.join(', ')}.`);
+  const product = price.product as Stripe.Product;
+  return { amount: (price.unit_amount ?? 0) / 100, productName: product.name };
+}

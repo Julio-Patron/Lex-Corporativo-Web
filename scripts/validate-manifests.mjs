@@ -76,6 +76,11 @@ if (release.channel === 'stable' || effectivePhase >= 1) {
   }
 }
 
+// La vista previa de la venta usa claves de prueba de Stripe: nunca en producción.
+if (process.env.COMMERCE_PREVIEW === '1' && process.env.VERCEL_ENV === 'production') {
+  fail('COMMERCE_PREVIEW=1 no se permite en producción (VERCEL_ENV=production).');
+}
+
 if (effectivePhase === 0 && release.installer.signed === false && release.installer.url !== null) {
   fail(
     'En Fase 0 con instalador sin firma, installer.url debe ser null para impedir la exposición de binarios no firmados.'

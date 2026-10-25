@@ -1,7 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const distDir = path.join(process.cwd(), 'dist');
+// Con la venta activa el adaptador de Vercel deja las páginas estáticas en dist/client/.
+const distRoot = path.join(process.cwd(), 'dist');
+const distDir = fs.existsSync(path.join(distRoot, 'client', 'index.html')) ? path.join(distRoot, 'client') : distRoot;
 
 if (!fs.existsSync(distDir)) {
   console.error('\x1b[31m[verify-links] ERROR:\x1b[0m No existe el directorio dist/. Ejecuta astro build primero.');

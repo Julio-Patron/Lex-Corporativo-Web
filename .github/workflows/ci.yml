@@ -32,6 +32,9 @@ jobs:
       - name: Verify copy compliance and absence of binaries (§5.3, §6)
         run: npm run validate:copy
 
+      - name: Unit tests (licencias, Stripe, entrega y correo)
+        run: npm test
+
       - name: Build production static site
         run: npm run build
 

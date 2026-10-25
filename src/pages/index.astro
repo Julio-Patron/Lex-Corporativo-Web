@@ -6,6 +6,16 @@ import ProductCapture from '../components/ProductCapture.astro';
 import { releaseManifest, corpusManifest, formatCount, getLawsByArea, getOfficialReviewRange } from '../lib/manifests';
 import { BYOK_PROVIDER_LABELS } from '../lib/legal-areas';
 import { CONTACT_EMAIL } from '../lib/contact';
+import { commerceEnabled, formatPesos, TRIAL_DAYS } from '../lib/commerce';
+import { stripeConfig } from '../commerce/server';
+import { getLicenseOffer, MAX_LICENSES_PER_ORDER } from '../commerce/stripe';
+
+// Con la venta activa, el precio se lee de Stripe en la build; si falta o no es válido, la build falla.
+async function loadOffer() {
+  const { stripe, priceId } = stripeConfig();
+  return getLicenseOffer(stripe, priceId);
+}
+const offer = commerceEnabled ? await loadOffer() : null;
 
 const lawsByArea = getLawsByArea();
 const lawCount = corpusManifest.summary.configuredLaws;
@@ -223,12 +233,24 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
         Consulta leyes, revisa documentos y redacta contratos desde un programa instalado en tu computadora.
       </p>
       <p class="mt-2 text-apoyo text-slate-400">Para equipos legales, fiscales y de comercio exterior en México.</p>
-      <a
-        href="#como-funciona"
-        class="mt-10 inline-flex items-center justify-center rounded-lg bg-oro px-6 py-3.5 text-apoyo font-semibold text-tinta shadow-sm transition-colors hover:bg-[#d3b06a]"
-      >
-        Ver cómo funciona
-      </a>
+      <div class="mt-10 flex flex-wrap items-center justify-center gap-3">
+        <a
+          href="#como-funciona"
+          class="inline-flex items-center justify-center rounded-lg bg-oro px-6 py-3.5 text-apoyo font-semibold text-tinta shadow-sm transition-colors hover:bg-[#d3b06a]"
+        >
+          Ver cómo funciona
+        </a>
+        {
+          commerceEnabled && (
+            <a
+              href="/descargar"
+              class="inline-flex items-center justify-center rounded-lg px-6 py-3.5 text-apoyo font-semibold text-papel ring-1 ring-white/25 transition-colors hover:bg-white/10"
+            >
+              Descargar prueba gratuita
+            </a>
+          )
+        }
+      </div>
     </div>
   </section>
 
@@ -610,24 +632,80 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
     </div>
   </section>
 
-  <!-- Disponibilidad (Fase 0): el estado de la venta en palabras simples y un correo para quien quiere saber más.
-       Al abrir la venta, aquí van el precio y la compra. -->
-  <section id="disponibilidad" class="scroll-mt-20 bg-papel py-20 lg:py-seccion">
-    <div class="contenedor">
-      <h2 class={headingClass}>Disponibilidad</h2>
-      <p class="mt-4 max-w-[46rem] text-entrada text-tinta">
-        Lex Corporativo está en pruebas con usuarios y abrirá su venta próximamente.
-      </p>
-      <p class="mt-2 max-w-[46rem] text-cuerpo text-secundario">Para conocer el precio o saber cuándo abre, escríbenos.</p>
-      <a
-        href={`mailto:${CONTACT_EMAIL}`}
-        class="mt-8 inline-flex items-center gap-2.5 rounded-lg bg-tinta px-6 py-3.5 text-apoyo font-semibold text-papel shadow-sm transition-colors hover:bg-tinta-soft"
-      >
-        <Icon name="mail" class="h-5 w-5 text-oro" />
-        {CONTACT_EMAIL}
-      </a>
-    </div>
-  </section>
+  <!-- Con la venta abierta, «Licencia»: precio leído de Stripe, compra con Stripe Checkout y prueba gratuita.
+       En Fase 0, «Disponibilidad»: el estado de la venta en palabras simples y un correo para quien quiere saber más. -->
+  {
+    offer ? (
+      <section id="licencia" class="scroll-mt-20 bg-papel py-20 lg:py-seccion">
+        <div class="contenedor">
+          <h2 class={headingClass}>Licencia</h2>
+          <div class="mt-10 grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
+            <div class="rounded-xl bg-operativo p-7 ring-1 ring-slate-200 lg:col-span-5">
+              <p class="text-apoyo font-semibold text-secundario">Por computadora</p>
+              <p class="mt-2 font-editorial text-titulo-1 font-semibold text-tinta">
+                {formatPesos(offer.amount)} <span class="text-entrada font-sans font-medium text-secundario">MXN</span>
+              </p>
+              <p class="mt-2 text-apoyo text-secundario">Pago único, IVA incluido. Sin vencimiento.</p>
+              <form method="post" action="/api/checkout" class="mt-7">
+                <button
+                  type="submit"
+                  class="w-full rounded-lg bg-tinta px-6 py-3.5 text-apoyo font-semibold text-papel shadow-sm transition-colors hover:bg-tinta-soft"
+                >
+                  Comprar licencia
+                </button>
+              </form>
+              <a
+                href="/descargar"
+                class="mt-3 block rounded-lg px-6 py-3 text-center text-apoyo font-semibold text-tinta ring-1 ring-slate-300 transition-colors hover:bg-papel"
+              >
+                Descargar prueba gratuita
+              </a>
+            </div>
+            <ul class="space-y-4 lg:col-span-7">
+              {[
+                `Pruébalo gratis ${TRIAL_DAYS} días antes de comprar.`,
+                'Recibes una clave por computadora al pagar, en pantalla y por correo. Se activa sin internet.',
+                'La inteligencia artificial es opcional y la pagas aparte, directamente con tu proveedor.',
+                'Para tu factura, captura tu RFC al pagar.',
+              ].map((item) => (
+                <li class="flex gap-3 text-cuerpo text-secundario">
+                  <Icon name="check-circle" class="mt-1 h-4 w-4 shrink-0 text-oro-oscuro" />
+                  {item}
+                </li>
+              ))}
+              <li class="flex gap-3 text-cuerpo text-secundario">
+                <Icon name="mail" class="mt-1 h-4 w-4 shrink-0 text-oro-oscuro" />
+                <span>
+                  ¿Más de {MAX_LICENSES_PER_ORDER} computadoras? Escríbenos a{' '}
+                  <a href={`mailto:${CONTACT_EMAIL}`} class="font-medium text-tinta underline decoration-oro underline-offset-4">
+                    {CONTACT_EMAIL}
+                  </a>
+                  .
+                </span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    ) : (
+      <section id="disponibilidad" class="scroll-mt-20 bg-papel py-20 lg:py-seccion">
+        <div class="contenedor">
+          <h2 class={headingClass}>Disponibilidad</h2>
+          <p class="mt-4 max-w-[46rem] text-entrada text-tinta">
+            Lex Corporativo está en pruebas con usuarios y abrirá su venta próximamente.
+          </p>
+          <p class="mt-2 max-w-[46rem] text-cuerpo text-secundario">Para conocer el precio o saber cuándo abre, escríbenos.</p>
+          <a
+            href={`mailto:${CONTACT_EMAIL}`}
+            class="mt-8 inline-flex items-center gap-2.5 rounded-lg bg-tinta px-6 py-3.5 text-apoyo font-semibold text-papel shadow-sm transition-colors hover:bg-tinta-soft"
+          >
+            <Icon name="mail" class="h-5 w-5 text-oro" />
+            {CONTACT_EMAIL}
+          </a>
+        </div>
+      </section>
+    )
+  }
 </BaseLayout>
 
 <script>

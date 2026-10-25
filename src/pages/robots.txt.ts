@@ -4,6 +4,8 @@ export const GET: APIRoute = ({ site }) => {
   const baseUrl = site?.toString().replace(/\/$/, '') ?? 'https://lexcorporativo.com.mx';
   const body = `User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /comprar/
 
 Sitemap: ${baseUrl}/sitemap.xml
 `;
