@@ -98,6 +98,12 @@ export function formatMegabytes(bytes: number): string {
   return `${mb.toFixed(0)} MB`;
 }
 
+/** Primera y última fecha (AAAA-MM-DD) en que se revisaron las leyes contra su publicación oficial. */
+export function getOfficialReviewRange(): { from: string; to: string } {
+  const dates = corpusManifest.laws.map((law) => law.source.officialLastCheckedAt).sort();
+  return { from: dates[0], to: dates[dates.length - 1] };
+}
+
 export function getLawsByArea(): Array<{
   area: (typeof LEGAL_AREA_INFO)[LegalArea];
   laws: CorpusLawEntry[];

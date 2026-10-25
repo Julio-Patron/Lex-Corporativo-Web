@@ -90,13 +90,14 @@
   }
 
   /* En escritorio, una pantalla por paso dentro de la misma retícula que las demás secciones (75rem):
-     la ventana de la app ocupa el resto de la fila sin salirse del margen ni pasar del alto de la ventana. */
+     la ventana de la app ocupa el resto de la fila sin salirse del margen ni pasar del alto de la ventana.
+     En monitores altos el paso no pasa de 44rem, para no dejar franjas vacías arriba y abajo de la captura. */
   @media (min-width: 1024px) {
     .pantalla {
       scroll-margin-top: 4.5rem;
     }
     .pantalla-reticula {
-      min-height: calc(100svh - 4.5rem);
+      min-height: min(calc(100svh - 4.5rem), 44rem);
       grid-template-columns: clamp(16rem, 24vw, 21rem) minmax(0, 1fr);
       align-items: center;
       column-gap: 3rem;

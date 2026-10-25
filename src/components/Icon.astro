@@ -1,5 +1,5 @@
 ---
-export type IconName = 'shield-check' | 'book-open' | 'file-search' | 'file-pen' | 'folder-lock' | 'key-round' | 'hard-drive' | 'check-circle' | 'lock' | 'receipt-text' | 'globe' | 'file-check-2' | 'x-circle' | 'chevron-down';
+export type IconName = 'shield-check' | 'book-open' | 'file-search' | 'file-pen' | 'folder-lock' | 'key-round' | 'hard-drive' | 'check-circle' | 'lock' | 'receipt-text' | 'globe' | 'file-check-2' | 'x-circle' | 'chevron-down' | 'menu' | 'x' | 'external-link' | 'maximize' | 'mail';
 
 interface Props {
   name: IconName;
@@ -110,4 +110,38 @@ const { name, class: className = 'w-5 h-5' } = Astro.props;
     </>
   )}
   {name === 'chevron-down' && <path d="m6 9 6 6 6-6" />}
+  {name === 'menu' && (
+    <>
+      <path d="M4 6h16" />
+      <path d="M4 12h16" />
+      <path d="M4 18h16" />
+    </>
+  )}
+  {name === 'x' && (
+    <>
+      <path d="M18 6 6 18" />
+      <path d="m6 6 12 12" />
+    </>
+  )}
+  {name === 'external-link' && (
+    <>
+      <path d="M15 3h6v6" />
+      <path d="M10 14 21 3" />
+      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+    </>
+  )}
+  {name === 'maximize' && (
+    <>
+      <path d="M15 3h6v6" />
+      <path d="M9 21H3v-6" />
+      <path d="m21 3-7 7" />
+      <path d="m3 21 7-7" />
+    </>
+  )}
+  {name === 'mail' && (
+    <>
+      <rect width="20" height="16" x="2" y="4" rx="2" />
+      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+    </>
+  )}
 </svg>

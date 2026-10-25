@@ -1,7 +1,10 @@
 ---
+import Icon from './Icon.astro';
+
 /**
  * Captura real de la ventana de la app (§6, §10), proporción 1400:824.
  * AVIF y WebP a 1400 y 1900 px de ancho; PNG a 1400 px como respaldo.
+ * Es un enlace a la versión de 1900 px: en el celular se ve muy reducida y así se puede ampliar.
  */
 interface Props {
   /** Ruta sin tamaño ni extensión, p. ej. `/captures/portafolio`. */
@@ -19,17 +22,30 @@ const { base, alt, sizes = '(min-width: 1024px) 66vw, 100vw', priority = false, 
 const srcset = (format: 'avif' | 'webp') => `${base}-1400x824.${format} 1400w, ${base}-1900x1118.${format} 1900w`;
 ---
 
-<picture class:list={['block overflow-hidden rounded-xl', className]}>
-  <source srcset={srcset('avif')} sizes={sizes} type="image/avif" />
-  <source srcset={srcset('webp')} sizes={sizes} type="image/webp" />
-  <img
-    src={`${base}-1400x824.png`}
-    alt={alt}
-    width="1400"
-    height="824"
-    loading={priority ? 'eager' : 'lazy'}
-    fetchpriority={priority ? 'high' : 'auto'}
-    decoding={priority ? 'sync' : 'async'}
-    class="block h-auto w-full bg-tinta"
-  />
-</picture>
+<a
+  href={`${base}-1900x1118.webp`}
+  target="_blank"
+  rel="noopener"
+  class:list={['group relative block cursor-zoom-in overflow-hidden rounded-xl', className]}
+>
+  <picture class="block">
+    <source srcset={srcset('avif')} sizes={sizes} type="image/avif" />
+    <source srcset={srcset('webp')} sizes={sizes} type="image/webp" />
+    <img
+      src={`${base}-1400x824.png`}
+      alt={alt}
+      width="1400"
+      height="824"
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : 'auto'}
+      decoding={priority ? 'sync' : 'async'}
+      class="block h-auto w-full bg-tinta"
+    />
+  </picture>
+  <span
+    class="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-md bg-tinta/85 px-2.5 py-1.5 text-nota font-semibold text-papel lg:opacity-0 lg:transition-opacity lg:group-hover:opacity-100 lg:group-focus-visible:opacity-100"
+  >
+    <Icon name="maximize" class="h-3.5 w-3.5" />
+    Ampliar
+  </span>
+</a>

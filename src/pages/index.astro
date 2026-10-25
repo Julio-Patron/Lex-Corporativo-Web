@@ -3,8 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import BrandMark from '../components/BrandMark.astro';
 import Icon, { type IconName } from '../components/Icon.astro';
 import ProductCapture from '../components/ProductCapture.astro';
-import { releaseManifest, corpusManifest, formatCount, getLawsByArea } from '../lib/manifests';
+import { releaseManifest, corpusManifest, formatCount, getLawsByArea, getOfficialReviewRange } from '../lib/manifests';
 import { BYOK_PROVIDER_LABELS } from '../lib/legal-areas';
+import { CONTACT_EMAIL } from '../lib/contact';
 
 const lawsByArea = getLawsByArea();
 const lawCount = corpusManifest.summary.configuredLaws;
@@ -12,8 +13,22 @@ const provisionCount = formatCount(corpusManifest.summary.corpusEntries);
 const { requirements } = releaseManifest;
 
 const longDate = new Intl.DateTimeFormat('es-MX', { dateStyle: 'long', timeZone: 'UTC' });
-const formatDate = (isoDate: string) => longDate.format(new Date(`${isoDate}T00:00:00Z`));
-const cutoffDate = formatDate(releaseManifest.corpus.cutoffDate);
+const dayAndMonth = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+const toDate = (isoDate: string) => new Date(`${isoDate}T00:00:00Z`);
+const formatDate = (isoDate: string) => longDate.format(toDate(isoDate));
+
+// Cada ley tiene su propia fecha de revisión; las frases generales dan el periodo completo para no prometer
+// que todas se revisaron el último día.
+const review = getOfficialReviewRange();
+const reviewFrom =
+  review.from.slice(0, 4) === review.to.slice(0, 4) ? dayAndMonth.format(toDate(review.from)) : formatDate(review.from);
+const reviewPeriod =
+  review.from === review.to ? `el ${formatDate(review.to)}` : `entre el ${reviewFrom} y el ${formatDate(review.to)}`;
+const reviewPeriodShort =
+  review.from === review.to ? formatDate(review.to) : `Del ${reviewFrom} al ${formatDate(review.to)}`;
+
+// En pruebas (piloto o candidata) el visitante ve el estado en palabras; el número de versión va al área de sistemas.
+const inTesting = releaseManifest.channel !== 'stable';
 
 const byokProviders = releaseManifest.byokProviders.map((key) => BYOK_PROVIDER_LABELS[key]);
 const byokProviderNames = new Intl.ListFormat('es-MX', { type: 'disjunction' }).format(
@@ -92,9 +107,10 @@ const workflowSteps = [
 ];
 
 // Selector de cada paso: se ve una descripción a la vez y la elección se aplica a los cuatro pasos.
+// Empieza en «Con IA», lo más distintivo; la franja de arriba ya aclara que funciona sin ella.
 const aiModes = [
-  { id: 'sin', tab: 'Sin IA', label: 'Sin inteligencia artificial', border: 'border-slate-300' },
   { id: 'con', tab: 'Con IA', label: 'Con inteligencia artificial', border: 'border-oro' },
+  { id: 'sin', tab: 'Sin IA', label: 'Sin inteligencia artificial', border: 'border-slate-300' },
 ] as const;
 
 const capabilities: Array<{ title: string; detail: string; icon: IconName }> = [
@@ -155,9 +171,9 @@ const techSheet = [
     title: 'El programa',
     rows: [
       { label: 'Leyes incluidas', value: `${lawCount} normas federales, ${provisionCount} artículos y reglas` },
-      { label: 'Actualizadas al', value: cutoffDate },
+      { label: 'Revisión oficial', value: reviewPeriodShort },
       { label: 'Inteligencia artificial', value: `Opcional, con tu cuenta de ${byokProviderNames}` },
-      { label: 'Versión', value: `${releaseManifest.version} (en pruebas con usuarios)` },
+      { label: 'Estado', value: inTesting ? 'En pruebas con usuarios' : `Versión ${releaseManifest.version}` },
       { label: 'Licencia', value: 'Por computadora, con pago único en pesos y factura' },
     ],
   },
@@ -235,7 +251,8 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
 
   <!-- Cómo funciona: una pantalla por paso con la ventana real de la app, qué hace sin y con IA, y qué se queda
        en el equipo (§5.1 punto 4). En escritorio cada paso ocupa el alto de la ventana; en móvil van en columna.
-       «Sin IA | Con IA» muestra una descripción a la vez y la elección se aplica a los cuatro pasos. -->
+       «Con IA | Sin IA» muestra una descripción a la vez y la elección se aplica a los cuatro pasos. Lo que se queda en
+       el equipo va antes del selector: si fuera después, el espacio reservado para la descripción más larga lo separaría. -->
   <section id="como-funciona" aria-labelledby="como-funciona-titulo" class="scroll-mt-[4.5rem] bg-papel">
     <h2 id="como-funciona-titulo" class="sr-only">Cómo funciona</h2>
     <ol>
@@ -254,6 +271,10 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
                 </div>
                 <h3 class="mt-5 font-editorial text-titulo-2 font-semibold text-tinta">{step.verb}</h3>
                 <p class="mt-3 text-entrada text-tinta">{step.result}</p>
+                <p class="mt-4 flex items-start gap-2 text-apoyo text-secundario">
+                  <Icon name="lock" class="mt-[0.2em] h-4 w-4 shrink-0" />
+                  {step.onDevice}
+                </p>
                 <div class="mt-6" data-pestanas="ia">
                   <div
                     role="tablist"
@@ -292,10 +313,6 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
                     ))}
                   </div>
                 </div>
-                <p class="mt-5 flex items-start gap-2 text-apoyo text-secundario">
-                  <Icon name="lock" class="mt-[0.2em] h-4 w-4 shrink-0" />
-                  {step.onDevice}
-                </p>
               </div>
               <ProductCapture
                 base={step.captureBase}
@@ -335,7 +352,8 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
     <div class="contenedor">
       <h2 class={headingClass}>Leyes incluidas</h2>
       <p class="mt-4 max-w-[46rem] text-cuerpo text-secundario">
-        {lawCount} leyes, reglamentos y reglas federales, actualizados al {cutoffDate} y revisados contra su publicación oficial.
+        {lawCount} normas federales (leyes, reglamentos y reglas) revisadas contra su publicación oficial {reviewPeriod}.
+        Cada nombre abre el texto oficial.
       </p>
 
       <div class="mt-10 rounded-xl bg-papel ring-1 ring-slate-200" data-pestanas="materias">
@@ -381,7 +399,18 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
                 </h3>
                 <ul class="grid grid-cols-1 gap-x-10 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-3">
                   {laws.map((law) => (
-                    <li class="text-apoyo text-secundario">{law.name}</li>
+                    <li class="text-apoyo">
+                      <a
+                        href={law.source.url}
+                        target="_blank"
+                        rel="noopener"
+                        class="group inline text-secundario underline decoration-slate-300 underline-offset-4 transition-colors hover:text-tinta hover:decoration-oro-oscuro"
+                      >
+                        {law.name}
+                        <Icon name="external-link" class="ml-0.5 inline h-3.5 w-3.5 align-[-0.1em] text-slate-400 group-hover:text-oro-oscuro" />
+                        <span class="sr-only">(texto oficial, se abre en otra pestaña)</span>
+                      </a>
+                    </li>
                   ))}
                 </ul>
               </div>
@@ -573,10 +602,30 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
           </div>
 
           <p class="text-nota text-secundario">
-            Versión de las leyes: <code class="break-all font-mono">{corpusManifest.corpusVersion}</code>
+            Versión del programa: <code class="break-all font-mono">{releaseManifest.version}</code> · Versión de las leyes:
+            <code class="break-all font-mono">{corpusManifest.corpusVersion}</code>
           </p>
         </div>
       </details>
+    </div>
+  </section>
+
+  <!-- Disponibilidad (Fase 0): el estado de la venta en palabras simples y un correo para quien quiere saber más.
+       Al abrir la venta, aquí van el precio y la compra. -->
+  <section id="disponibilidad" class="scroll-mt-20 bg-papel py-20 lg:py-seccion">
+    <div class="contenedor">
+      <h2 class={headingClass}>Disponibilidad</h2>
+      <p class="mt-4 max-w-[46rem] text-entrada text-tinta">
+        Lex Corporativo está en pruebas con usuarios y abrirá su venta próximamente.
+      </p>
+      <p class="mt-2 max-w-[46rem] text-cuerpo text-secundario">Para conocer el precio o saber cuándo abre, escríbenos.</p>
+      <a
+        href={`mailto:${CONTACT_EMAIL}`}
+        class="mt-8 inline-flex items-center gap-2.5 rounded-lg bg-tinta px-6 py-3.5 text-apoyo font-semibold text-papel shadow-sm transition-colors hover:bg-tinta-soft"
+      >
+        <Icon name="mail" class="h-5 w-5 text-oro" />
+        {CONTACT_EMAIL}
+      </a>
     </div>
   </section>
 </BaseLayout>
