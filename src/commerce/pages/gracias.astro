@@ -1,0 +1,161 @@
+---
+// /comprar/gracias: confirmación de compra (se genera en cada visita). Muestra las claves de una sesión pagada
+// y, si el aviso de Stripe aún no llegó, entrega la compra desde aquí (la entrega es idempotente).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { CONTACT_EMAIL, SUPPORT_EMAIL } from '../../lib/contact';
+import { fulfillOrder, retrieveSession } from '../fulfillment';
+import { issueLicenses, type IssuedLicense } from '../license';
+import { fulfillmentDeps, logCommerce, siteOrigin } from '../server';
+import { isPaid, orderFromSession } from '../stripe';
+
+export const prerender = false;
+
+type State =
+  | { kind: 'paid'; licenses: IssuedLicense[]; email: string | null; emailSent: boolean }
+  | { kind: 'pending'; email: string | null }
+  | { kind: 'missing' }
+  | { kind: 'error' };
+
+// El enlace de esta página da acceso a las claves: no se guarda en cachés ni se envía como referencia a otros sitios.
+Astro.response.headers.set('Cache-Control', 'no-store');
+Astro.response.headers.set('Referrer-Policy', 'no-referrer');
+
+const sessionId = Astro.url.searchParams.get('session_id') ?? '';
+let state: State = { kind: 'missing' };
+
+if (/^cs_(test|live)_[A-Za-z0-9]+$/.test(sessionId)) {
+  try {
+    const deps = fulfillmentDeps(siteOrigin(Astro.url));
+    try {
+      const result = await fulfillOrder(sessionId, deps);
+      const email = result.session.customer_details?.email ?? null;
+      state =
+        result.status === 'fulfilled'
+          ? { kind: 'paid', licenses: result.licenses, email, emailSent: result.emailSent }
+          : { kind: 'pending', email };
+    } catch (error) {
+      // Si falla el correo, las claves se muestran igual; el webhook lo reintentará.
+      if ((error as { code?: string }).code === 'resource_missing') throw error;
+      logCommerce('entrega desde la confirmación fallida', { error: error instanceof Error ? error.message : String(error) });
+      const session = await retrieveSession(deps.stripe, sessionId);
+      const email = session.customer_details?.email ?? null;
+      state = isPaid(session)
+        ? { kind: 'paid', licenses: issueLicenses(orderFromSession(session), deps.signingKey), email, emailSent: false }
+        : { kind: 'pending', email };
+    }
+  } catch (error) {
+    const missing = (error as { code?: string }).code === 'resource_missing';
+    if (!missing) logCommerce('confirmación fallida', { error: error instanceof Error ? error.message : String(error) });
+    state = { kind: missing ? 'missing' : 'error' };
+  }
+}
+
+if (state.kind === 'missing') Astro.response.status = 404;
+if (state.kind === 'error') Astro.response.status = 503;
+
+const plural = state.kind === 'paid' && state.licenses.length > 1;
+const linkClass = 'font-medium text-tinta underline decoration-oro underline-offset-4';
+---
+
+<BaseLayout title="Confirmación de compra — Lex Corporativo" noindex>
+  <section class="bg-papel py-20 lg:py-28">
+    <div class="contenedor max-w-[50rem]">
+      {
+        state.kind === 'paid' && (
+          <>
+            <p class="flex items-center gap-2 text-nota font-semibold text-emerald-700">
+              <Icon name="check-circle" class="h-4 w-4" />
+              Pago confirmado
+            </p>
+            <h1 class="mt-3 font-editorial text-titulo-2 font-semibold text-tinta">
+              {plural ? 'Tus claves de licencia' : 'Tu clave de licencia'}
+            </h1>
+            <p class="mt-4 text-entrada text-secundario">
+              A nombre de <strong class="font-semibold text-tinta">{state.licenses[0].claims.holder}</strong>,{' '}
+              {plural ? 'una por computadora' : 'para una computadora'}, sin vencimiento.
+              {state.emailSent && state.email && <> También {plural ? 'las enviamos' : 'la enviamos'} a {state.email}.</>}
+            </p>
+
+            <ol class="mt-10 space-y-5">
+              {state.licenses.map((license, index) => (
+                <li class="rounded-xl bg-operativo p-5 ring-1 ring-slate-200">
+                  <div class="flex flex-wrap items-center justify-between gap-3">
+                    <p class="text-apoyo font-semibold text-tinta">
+                      {plural && `Computadora ${index + 1} · `}Folio <span class="whitespace-nowrap">{license.claims.id}</span>
+                    </p>
+                    <button
+                      type="button"
+                      data-copiar={license.key}
+                      class="rounded-md bg-tinta px-3.5 py-1.5 text-nota font-semibold text-papel transition-colors hover:bg-tinta-soft"
+                    >
+                      Copiar clave
+                    </button>
+                  </div>
+                  <p class="mt-3 break-all font-mono text-nota text-tinta">{license.key}</p>
+                </li>
+              ))}
+            </ol>
+
+            <h2 class="mt-12 text-cuerpo font-semibold text-tinta">Para activarla</h2>
+            <ol class="mt-3 list-decimal space-y-2 pl-5 text-cuerpo text-secundario marker:font-semibold marker:text-tinta">
+              <li>
+                <a href="/descargar" class={linkClass}>Descarga e instala Lex Corporativo</a>, si aún no lo tienes.
+              </li>
+              <li>Abre Configuración › Licencia.</li>
+              <li>{plural ? 'Pega una clave en cada computadora y pulsa Activar.' : 'Pega la clave y pulsa Activar.'}</li>
+            </ol>
+            <p class="mt-8 text-apoyo text-secundario">
+              Guarda {plural ? 'tus claves' : 'tu clave'}. Si necesitas ayuda o tu factura, escribe a{' '}
+              <a href={`mailto:${SUPPORT_EMAIL}`} class={linkClass}>{SUPPORT_EMAIL}</a>.
+            </p>
+          </>
+        )
+      }
+      {
+        state.kind === 'pending' && (
+          <>
+            <h1 class="font-editorial text-titulo-2 font-semibold text-tinta">Tu pago está en proceso</h1>
+            <p class="mt-4 text-entrada text-secundario">
+              Cuando se confirme te enviaremos tu clave de licencia por correo{state.email && <> a {state.email}</>}. También
+              aparecerá en esta página.
+            </p>
+            <p class="mt-6 text-apoyo text-secundario">
+              ¿Dudas? Escribe a <a href={`mailto:${SUPPORT_EMAIL}`} class={linkClass}>{SUPPORT_EMAIL}</a>.
+            </p>
+          </>
+        )
+      }
+      {
+        (state.kind === 'missing' || state.kind === 'error') && (
+          <>
+            <h1 class="font-editorial text-titulo-2 font-semibold text-tinta">
+              {state.kind === 'missing' ? 'No encontramos esta compra' : 'No pudimos consultar tu compra'}
+            </h1>
+            <p class="mt-4 text-entrada text-secundario">
+              {state.kind === 'missing'
+                ? 'Revisa que la dirección esté completa. Si ya pagaste, tu clave llega también por correo.'
+                : 'Vuelve a cargar esta página en unos minutos. Si ya pagaste, tu clave llega también por correo.'}
+            </p>
+            <p class="mt-6 text-apoyo text-secundario">
+              ¿Necesitas ayuda? Escribe a <a href={`mailto:${CONTACT_EMAIL}`} class={linkClass}>{CONTACT_EMAIL}</a>.
+            </p>
+          </>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  for (const boton of document.querySelectorAll<HTMLButtonElement>('[data-copiar]')) {
+    boton.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(boton.dataset.copiar ?? '');
+        boton.textContent = 'Copiada';
+      } catch {
+        boton.textContent = 'Selecciónala y cópiala';
+      }
+    });
+  }
+</script>

@@ -19,6 +19,25 @@ De acuerdo con las secciones **§2**, **§9** y **§12** de la especificación, 
 - **Capturas reales de la ventana de la app (`public/captures/`)**:
   - Proporción 1400:824, en `AVIF` y `WebP` a 1400 y 1900 px y `PNG` a 1400 px (`leyes`, `auditar`, `modelo-contrato`, `portafolio`, `inteligencia-artificial`).
 
+## Venta de licencias (Stripe)
+
+La descarga es pública (prueba de 3 días); lo que se cobra es la clave de licencia perpetua, una por computadora. El código de la venta vive en [`src/commerce/`](./src/commerce/) y se activa según el modo ([`src/lib/commerce-mode.mjs`](./src/lib/commerce-mode.mjs)):
+
+| Modo | Cuándo | Qué publica |
+| --- | --- | --- |
+| `off` | Fase 0 (por omisión) | Sitio estático sin precio ni descarga |
+| `preview` | `COMMERCE_PREVIEW=1` fuera de producción | Venta completa con llaves de prueba de Stripe |
+| `live` | `sitePhase` 1 en `release-manifest.json` (exige instalador firmado) | Venta en producción |
+
+Con la venta activa se agregan, mediante el adaptador de Vercel:
+
+- **`/descargar`** (estática): instalador, huella SHA-256 y activación.
+- **`/api/checkout`**: crea la sesión de Stripe Checkout (pago único en MXN, 1 a 10 computadoras, titular y RFC).
+- **`/api/stripe/webhook`**: verifica la firma y entrega las claves en `checkout.session.completed` y `checkout.session.async_payment_succeeded`.
+- **`/comprar/gracias`**: muestra las claves al volver del pago.
+
+La entrega es idempotente: las claves se derivan de la sesión (la misma compra produce siempre las mismas), el correo sale una sola vez (llave de idempotencia de Resend y marca `licencia_enviada` en el PaymentIntent) y los registros sólo contienen folios. Las variables necesarias están en [`.env.example`](./.env.example); sus valores van únicamente en Vercel como variables *Sensitive*.
+
 ## Comandos
 
 ```bash
@@ -26,9 +45,12 @@ De acuerdo con las secciones **§2**, **§9** y **§12** de la especificación, 
 npm run validate:manifests
 npm run validate:copy
 
+# Pruebas de licencias, Stripe, entrega y correo
+npm test
+
 # Servidor local de desarrollo
 npm run dev
 
-# Verificación completa: manifiestos, textos, build de producción y enlaces de dist/
+# Verificación completa: manifiestos, textos, pruebas, build de producción y enlaces de dist/
 npm run check
 ```

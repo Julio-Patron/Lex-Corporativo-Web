@@ -4,6 +4,7 @@ import BrandMark from '../components/BrandMark.astro';
 import Icon from '../components/Icon.astro';
 import { releaseManifest, corpusManifest, formatCount } from '../lib/manifests';
 import { CONTACT_EMAIL } from '../lib/contact';
+import { commerceEnabled } from '../lib/commerce';
 
 interface Props {
   title?: string;
@@ -58,7 +59,12 @@ const navLinks = [
   { href: '/#leyes', label: 'Leyes' },
   { href: '/#privacidad', label: 'Privacidad' },
   { href: '/#ficha-tecnica', label: 'Ficha técnica' },
-  { href: '/#disponibilidad', label: 'Disponibilidad' },
+  ...(commerceEnabled
+    ? [
+        { href: '/#licencia', label: 'Precio' },
+        { href: '/descargar', label: 'Descargar' },
+      ]
+    : [{ href: '/#disponibilidad', label: 'Disponibilidad' }]),
 ];
 ---
 
@@ -115,7 +121,7 @@ const navLinks = [
       Saltar al contenido principal
     </a>
 
-    <!-- Barra de navegación (§6 Componentes). Fase 0: sin precios ni descarga pública.
+    <!-- Barra de navegación (§6 Componentes). Precio y Descargar sólo aparecen con la venta abierta.
          Tinta sólida y sin borde: se funde con la portada en lugar de verse como una franja más clara. -->
     <header class="sticky top-0 z-40 bg-tinta">
       <div class="contenedor flex h-[4.5rem] items-center justify-between gap-6">

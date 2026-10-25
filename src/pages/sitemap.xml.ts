@@ -1,10 +1,12 @@
 import type { APIRoute } from 'astro';
+import { commerceEnabled } from '../lib/commerce';
 
 export const GET: APIRoute = ({ site }) => {
   const baseUrl = site?.toString().replace(/\/$/, '') ?? 'https://lexcorporativo.com.mx';
   const lastMod = '2026-10-25';
   const pages = [
     { path: '/', priority: '1.0' },
+    ...(commerceEnabled ? [{ path: '/descargar', priority: '0.8' }] : []),
     { path: '/privacidad', priority: '0.7' },
   ];
 

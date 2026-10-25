@@ -1,0 +1,131 @@
+---
+// /descargar: instalador público con su firma y su huella SHA-256, todo leído de release-manifest.json (§5.5).
+// La prueba gratuita no pide datos; lo que se vende es la clave de licencia.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { releaseManifest, formatMegabytes } from '../../lib/manifests';
+import { TRIAL_DAYS } from '../../lib/commerce';
+import { SUPPORT_EMAIL } from '../../lib/contact';
+
+const { installer, requirements } = releaseManifest;
+const publishedAt = new Intl.DateTimeFormat('es-MX', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(releaseManifest.publishedAt));
+const size = formatMegabytes(installer.bytes);
+const hashCommand = `Get-FileHash .\\${installer.fileName} -Algorithm SHA256`;
+
+const details = [
+  { label: 'Versión', value: releaseManifest.version },
+  { label: 'Publicada', value: publishedAt },
+  { label: 'Sistema', value: `${requirements.os.replace(' / ', ' o ')}, ${requirements.arch}` },
+  { label: 'Tamaño', value: size },
+  {
+    label: 'Firma digital',
+    value: installer.signed && installer.signer ? `${installer.signer} (huella ${installer.thumbprint})` : 'Pendiente',
+  },
+];
+
+const linkClass = 'font-medium text-tinta underline decoration-oro underline-offset-4';
+const h2Class = 'font-editorial text-titulo-3 font-semibold text-tinta';
+---
+
+<BaseLayout
+  title="Descargar Lex Corporativo para Windows"
+  description={`Instalador de Lex Corporativo para Windows, con ${TRIAL_DAYS} días de prueba gratuita, firma digital y huella SHA-256 para comprobarlo.`}
+  canonicalPath="/descargar"
+>
+  <section class="bg-tinta text-papel">
+    <div class="contenedor max-w-[50rem] py-14 lg:py-20">
+      <h1 class="font-editorial text-titulo-1 font-semibold">Descargar Lex Corporativo</h1>
+      <p class="mt-4 text-entrada text-slate-200">
+        Pruébalo gratis {TRIAL_DAYS} días. Después, Auditar y Generar piden una licencia; el Buscador, las Leyes y tu
+        Portafolio siguen disponibles.
+      </p>
+      {
+        installer.url ? (
+          <a
+            href={installer.url}
+            class="mt-10 inline-flex items-center justify-center rounded-lg bg-oro px-6 py-3.5 text-apoyo font-semibold text-tinta shadow-sm transition-colors hover:bg-[#d3b06a]"
+          >
+            Descargar para Windows · {size}
+          </a>
+        ) : (
+          <p class="mt-10 inline-flex rounded-lg bg-white/10 px-6 py-3.5 text-apoyo font-semibold text-slate-300">
+            El instalador se publica con la versión firmada.
+          </p>
+        )
+      }
+      <p class="mt-4 text-apoyo text-slate-400">Se instala para tu usuario de Windows, sin permisos de administrador.</p>
+    </div>
+  </section>
+
+  <div class="contenedor max-w-[50rem] space-y-14 py-16 lg:py-20">
+    <section aria-labelledby="archivo">
+      <h2 id="archivo" class={h2Class}>El archivo</h2>
+      <dl class="mt-5 divide-y divide-slate-200 border-y border-slate-200">
+        {
+          details.map((row) => (
+            <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-5 sm:gap-6">
+              <dt class="text-apoyo text-secundario sm:col-span-2">{row.label}</dt>
+              <dd class="break-words text-apoyo font-medium text-tinta sm:col-span-3">{row.value}</dd>
+            </div>
+          ))
+        }
+        <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-5 sm:gap-6">
+          <dt class="text-apoyo text-secundario sm:col-span-2">Huella SHA-256</dt>
+          <dd class="sm:col-span-3">
+            <code class="block break-all font-mono text-nota text-tinta">{installer.sha256}</code>
+            <button
+              type="button"
+              data-copiar={installer.sha256}
+              class="mt-2 rounded-md bg-operativo px-3 py-1 text-nota font-semibold text-tinta ring-1 ring-slate-200 transition-colors hover:bg-slate-100"
+            >
+              Copiar
+            </button>
+          </dd>
+        </div>
+      </dl>
+      <p class="mt-5 text-apoyo text-secundario">
+        Para comprobar que el archivo no cambió, abre PowerShell en la carpeta de descargas y ejecuta:
+      </p>
+      <pre class="mt-3 overflow-x-auto rounded-lg bg-operativo px-4 py-3 font-mono text-nota text-tinta"><code>{hashCommand}</code></pre>
+      <p class="mt-3 text-apoyo text-secundario">El resultado debe ser igual a la huella de arriba.</p>
+    </section>
+
+    <section aria-labelledby="activar">
+      <h2 id="activar" class={h2Class}>Activar tu licencia</h2>
+      <ol class="mt-4 list-decimal space-y-2 pl-5 text-cuerpo text-secundario marker:font-semibold marker:text-tinta">
+        <li>Abre Lex Corporativo y entra a Configuración › Licencia.</li>
+        <li>Pega la clave que recibiste al pagar y pulsa Activar. No necesita internet.</li>
+      </ol>
+      <p class="mt-4 text-apoyo text-secundario">
+        ¿Aún no tienes licencia? <a href="/#licencia" class={linkClass}>Compra una aquí</a>.
+      </p>
+    </section>
+
+    <section aria-labelledby="desinstalar">
+      <h2 id="desinstalar" class={h2Class}>Desinstalar</h2>
+      <p class="mt-4 text-cuerpo text-secundario">
+        Desde Configuración de Windows › Aplicaciones › Lex Corporativo. Tus datos se quedan en
+        <code class="font-mono text-apoyo text-tinta">%APPDATA%\Lex Corporativo</code>;
+        <a href="/privacidad#programa" class={linkClass}>así se borran</a>.
+      </p>
+    </section>
+
+    <p class="flex items-start gap-2 text-apoyo text-secundario">
+      <Icon name="mail" class="mt-[0.2em] h-4 w-4 shrink-0" />
+      <span>¿Perdiste tu clave o necesitas ayuda? Escribe a <a href={`mailto:${SUPPORT_EMAIL}`} class={linkClass}>{SUPPORT_EMAIL}</a>.</span>
+    </p>
+  </div>
+</BaseLayout>
+
+<script>
+  for (const boton of document.querySelectorAll<HTMLButtonElement>('[data-copiar]')) {
+    boton.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(boton.dataset.copiar ?? '');
+        boton.textContent = 'Copiada';
+      } catch {
+        boton.textContent = 'Selecciónala y cópiala';
+      }
+    });
+  }
+</script>
