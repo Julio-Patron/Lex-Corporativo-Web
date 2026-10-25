@@ -1,18 +1,23 @@
 ---
 import '../styles/global.css';
 import BrandMark from '../components/BrandMark.astro';
+import Icon from '../components/Icon.astro';
 import { releaseManifest, corpusManifest, formatCount } from '../lib/manifests';
+import { CONTACT_EMAIL } from '../lib/contact';
 
 interface Props {
   title?: string;
   description?: string;
   canonicalPath?: string;
+  /** Páginas que no deben aparecer en buscadores (error 404, confirmación de compra). */
+  noindex?: boolean;
 }
 
 const {
   title = 'Lex Corporativo — Aplicación legal para empresas y despachos en México',
   description = 'Consulta leyes, revisa documentos y redacta contratos desde un programa instalado en tu computadora. Para equipos legales, fiscales y de comercio exterior en México.',
   canonicalPath = Astro.url.pathname,
+  noindex = false,
 } = Astro.props;
 
 const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? 'https://lexcorporativo.com.mx';
@@ -53,6 +58,7 @@ const navLinks = [
   { href: '/#leyes', label: 'Leyes' },
   { href: '/#privacidad', label: 'Privacidad' },
   { href: '/#ficha-tecnica', label: 'Ficha técnica' },
+  { href: '/#disponibilidad', label: 'Disponibilidad' },
 ];
 ---
 
@@ -65,22 +71,17 @@ const navLinks = [
     <script is:inline>document.documentElement.classList.add('js');</script>
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
 
-    <!-- Favicon vectorial -->
+    <!-- Favicon vectorial y, para navegadores que piden /favicon.ico, la versión ICO -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <!-- Precarga de tipografías variables autoalojadas (OFL) para optimizar LCP y evitar CLS -->
+    <!-- Precarga de la tipografía del texto de la portada (OFL) para optimizar LCP y evitar CLS. Petrona no se
+         precarga: arriba del pliegue sólo aparece en el logotipo, que es SVG. -->
     <link
       rel="preload"
       href="/fonts/manrope-latin-wght-normal.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/petrona-latin-wght-normal.woff2"
       as="font"
       type="font/woff2"
       crossorigin
@@ -135,6 +136,30 @@ const navLinks = [
             }
           </ul>
         </nav>
+
+        <!-- En pantallas angostas el menú se despliega bajo el encabezado; funciona sin JavaScript -->
+        <details class="group lg:hidden" data-menu>
+          <summary
+            aria-label="Menú"
+            class="-mr-2 flex h-11 w-11 items-center justify-center rounded-md text-slate-200 transition-colors hover:text-papel"
+          >
+            <Icon name="menu" class="h-6 w-6 group-open:hidden" />
+            <Icon name="x" class="hidden h-6 w-6 group-open:block" />
+          </summary>
+          <nav aria-label="Navegación principal" class="absolute inset-x-0 top-full border-y border-white/10 bg-tinta shadow-elevated">
+            <ul class="contenedor flex flex-col py-2">
+              {
+                navLinks.map((link) => (
+                  <li>
+                    <a href={link.href} class="block py-3 text-cuerpo font-medium text-slate-200 transition-colors hover:text-papel">
+                      {link.label}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </nav>
+        </details>
       </div>
     </header>
 
@@ -158,10 +183,28 @@ const navLinks = [
         <div class="mt-12 flex flex-col gap-4 border-t border-white/10 pt-6 text-nota text-slate-400 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Lex Corporativo. Todos los derechos reservados. Jurisdicción: México.</p>
           <ul class="flex flex-wrap gap-6">
+            <li><a href={`mailto:${CONTACT_EMAIL}`} class="transition-colors hover:text-papel">{CONTACT_EMAIL}</a></li>
             <li><a href="/privacidad" class="transition-colors hover:text-papel">Aviso de privacidad</a></li>
           </ul>
         </div>
       </div>
     </footer>
+
+    <script>
+      // El menú de pantallas angostas se cierra al elegir una sección, al pulsar fuera de él o con Escape.
+      for (const menu of document.querySelectorAll<HTMLDetailsElement>('[data-menu]')) {
+        menu.addEventListener('click', (evento) => {
+          if ((evento.target as Element).closest('a')) menu.open = false;
+        });
+        document.addEventListener('click', (evento) => {
+          if (menu.open && !menu.contains(evento.target as Node)) menu.open = false;
+        });
+        document.addEventListener('keydown', (evento) => {
+          if (evento.key !== 'Escape' || !menu.open) return;
+          menu.open = false;
+          menu.querySelector('summary')?.focus();
+        });
+      }
+    </script>
   </body>
 </html>

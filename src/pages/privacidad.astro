@@ -1,190 +1,188 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Icon from '../components/Icon.astro';
-import { corpusManifest, releaseManifest } from '../lib/manifests';
+import { releaseManifest } from '../lib/manifests';
+import { BYOK_PROVIDER_LABELS } from '../lib/legal-areas';
+import { PRIVACY_EMAIL } from '../lib/contact';
+
+const byokProviderNames = new Intl.ListFormat('es-MX', { type: 'disjunction' }).format(
+  releaseManifest.byokProviders.map((key) => BYOK_PROVIDER_LABELS[key].name)
+);
+
+// Aviso en lenguaje cotidiano y con el mismo diseño que la portada: primero lo que recibe este sitio
+// (Ley Federal de Protección de Datos Personales en Posesión de los Particulares) y después lo que hace el programa.
+const siteData = [
+  'Si nos escribes: tu nombre, tu correo y lo que nos cuentes.',
+  'Si compras una licencia: el nombre del titular de la licencia, tu correo, tu dirección de facturación y, si pides factura, tu RFC y tus datos fiscales.',
+  'Los datos de tu tarjeta o de tu cuenta bancaria los recibe directamente Stripe, que procesa el pago. Nunca llegan a nosotros.',
+  'No pedimos datos sensibles ni recibimos tus expedientes o documentos de trabajo.',
+];
+
+const purposes = [
+  'Responder tus mensajes.',
+  'Emitir tu clave de licencia, enviártela por correo y darte soporte.',
+  'Emitir tu factura y cumplir nuestras obligaciones fiscales.',
+];
+
+const processors = [
+  { name: 'Stripe', role: 'procesa el pago.' },
+  { name: 'Nuestro proveedor de correo', role: 'envía tu clave de licencia.' },
+  { name: 'Vercel', role: 'aloja este sitio.' },
+];
+
+const stored = [
+  { what: 'Tus asuntos, documentos y borradores', how: 'Cifrados con tu usuario de Windows: no se abren desde otra cuenta.' },
+  { what: 'La clave de tu cuenta de inteligencia artificial', how: 'Cifrada con tu usuario de Windows.' },
+  { what: 'Lo que estás redactando', how: 'Cifrado. Se borra al guardar o descartar el documento.' },
+  {
+    what: 'Las copias de trabajo al revisar un documento',
+    how: 'Cifradas. Se borran al terminar; si quedara alguna con más de 24 horas, se borra al abrir el programa.',
+  },
+  { what: 'Tu licencia', how: 'La clave y la fecha en que empezó tu prueba. Se comprueba en tu computadora, sin internet.' },
+  { what: 'Un registro de actividad', how: 'No guarda el texto de tus documentos ni tus claves.' },
+];
+
+const leaves = [
+  'Si no usas inteligencia artificial ni buscas actualizaciones, no sale nada.',
+  `Al revisar o redactar con inteligencia artificial, el programa envía a ${byokProviderNames}, según la cuenta que conectaste, las instrucciones de la tarea, los artículos de ley relacionados y el texto de tu documento hasta el límite que configures. Antes de enviarlo ves qué partes y cuántos caracteres salen. Nunca envía tus archivos originales ni tu portafolio. Cómo trata esos datos el proveedor depende de tu contrato con él.`,
+  'La búsqueda de actualizaciones viene apagada. Sólo si la activas, o si pulsas «Buscar actualizaciones», el programa consulta si hay una versión nueva.',
+];
+
+const eraseSteps = [
+  'En el programa, abre Configuración › Datos › Eliminar todos los datos y confirma escribiendo ELIMINAR. Así se borran tu portafolio y lo que estabas redactando.',
+  'En Configuración › Inteligencia artificial, elimina la clave de cada proveedor que hayas conectado.',
+  'Cierra el programa y desinstálalo desde Configuración de Windows › Aplicaciones › Lex Corporativo.',
+  'Borra la carpeta %APPDATA%\\Lex Corporativo. Si quieres, revoca también la clave en tu cuenta del proveedor de inteligencia artificial.',
+];
+
+const h2Class = 'font-editorial text-titulo-3 font-semibold text-tinta';
+const h3Class = 'text-cuerpo font-semibold text-tinta';
+const listClass = 'mt-3 list-disc space-y-2 pl-5 text-cuerpo text-secundario marker:text-slate-400';
 ---
 
 <BaseLayout
-  title="Aviso de Privacidad (LFPDPPP) y Tratamiento de Datos — Lex Corporativo"
-  description="Aviso de privacidad integral del sitio web comercial de Lex Corporativo conforme a la LFPDPPP y guía de privacidad y almacenamiento local de la aplicación de escritorio."
+  title="Aviso de privacidad — Lex Corporativo"
+  description="Qué datos personales recibe Lex Corporativo por este sitio y cómo protege el programa la información que guardas en tu computadora."
   canonicalPath="/privacidad"
 >
-  <section class="border-b border-slate-200 bg-tinta py-12 text-papel sm:py-16">
-    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-      <a
-        href="/"
-        class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-oro hover:underline"
-      >
-        ← Volver al inicio
-      </a>
-      <h1 class="mt-4 font-editorial text-3xl font-semibold text-papel sm:text-4xl">
-        Aviso de Privacidad del Sitio Web y Arquitectura de Datos de la Aplicación
-      </h1>
-      <p class="mt-3 text-sm leading-relaxed text-slate-300">
-        Conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP), este documento distingue con claridad entre los datos personales recabados en este sitio web y el procesamiento local que realiza la aplicación instalada <strong>Lex Corporativo Desktop</strong> en el equipo del usuario.
+  <section class="bg-tinta text-papel">
+    <div class="contenedor max-w-[50rem] py-14 lg:py-20">
+      <a href="/" class="text-apoyo font-medium text-slate-300 transition-colors hover:text-papel">← Volver al inicio</a>
+      <h1 class="mt-6 font-editorial text-titulo-1 font-semibold">Aviso de privacidad</h1>
+      <p class="mt-4 text-entrada text-slate-200">
+        Qué datos personales recibimos por este sitio y qué hace el programa con la información que guardas en tu computadora.
       </p>
-      <p class="mt-2 font-mono text-xs text-slate-400">
-        Última actualización: 24 de octubre de 2026
-      </p>
+      <p class="mt-3 text-apoyo text-slate-400">Última actualización: 25 de octubre de 2026</p>
     </div>
   </section>
 
-  <section class="py-12 sm:py-16">
-    <div class="mx-auto max-w-4xl space-y-10 px-4 sm:px-6 lg:px-8">
-      <!-- PARTE I: AVISO DE PRIVACIDAD DEL SITIO WEB (LFPDPPP) -->
-      <article class="rounded-xl border border-slate-200 bg-papel p-6 shadow-card sm:p-8">
-        <div class="flex items-center gap-3 border-b border-slate-200 pb-4">
-          <div class="flex h-9 w-9 items-center justify-center rounded-md bg-tinta text-oro">
-            <Icon name="shield-check" class="h-5 w-5" />
-          </div>
-          <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-oro-oscuro">
-              Parte I · Sitio Web Comercial (LFPDPPP)
-            </span>
-            <h2 class="font-editorial text-2xl font-semibold text-tinta">
-              Aviso de Privacidad del Sitio Web
-            </h2>
-          </div>
-        </div>
+  <div class="contenedor max-w-[50rem] space-y-16 py-16 lg:py-20">
+    <section aria-labelledby="sitio" class="space-y-8">
+      <h2 id="sitio" class={h2Class}>Este sitio</h2>
 
-        <div class="mt-6 space-y-6 text-sm leading-relaxed text-secundario">
-          <div>
-            <h3 class="font-semibold text-tinta">1. Identidad del responsable y alcance</h3>
-            <p class="mt-1.5">
-              El responsable de la operación del sitio web comercial de <strong>Lex Corporativo</strong> (en adelante, el “Sitio Web”) recaba y trata los datos personales que el usuario proporciona voluntariamente durante la compra de licencias, facturación CFDI y solicitudes de soporte técnico, cuando se habilite la Fase 1 comercial.
-            </p>
-          </div>
+      <div>
+        <h3 class={h3Class}>Quién es responsable</h3>
+        <p class="mt-3 text-cuerpo text-secundario">
+          Lex Corporativo es responsable de tus datos personales conforme a la Ley Federal de Protección de Datos Personales
+          en Posesión de los Particulares. Para cualquier asunto de privacidad, escríbenos a
+          <a href={`mailto:${PRIVACY_EMAIL}`} class="font-medium text-tinta underline decoration-oro underline-offset-4">{PRIVACY_EMAIL}</a>.
+        </p>
+      </div>
 
-          <div>
-            <h3 class="font-semibold text-tinta">2. Datos personales que recaba el Sitio Web</h3>
-            <ul class="mt-2 list-disc space-y-1.5 pl-5">
+      <div>
+        <h3 class={h3Class}>Qué datos recibimos</h3>
+        <ul class={listClass}>
+          {siteData.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+
+      <div>
+        <h3 class={h3Class}>Para qué los usamos</h3>
+        <ul class={listClass}>
+          {purposes.map((item) => <li>{item}</li>)}
+        </ul>
+        <p class="mt-3 text-cuerpo text-secundario">
+          No los usamos para publicidad, y no los vendemos ni los compartimos para otros fines.
+        </p>
+      </div>
+
+      <div>
+        <h3 class={h3Class}>Quién más los recibe</h3>
+        <p class="mt-3 text-cuerpo text-secundario">Sólo estos proveedores, y sólo para lo anterior:</p>
+        <ul class={listClass}>
+          {
+            processors.map((item) => (
               <li>
-                <strong>En Fase 1 (cuando abra la venta comercial):</strong> datos de contacto para entrega de clave de licencia por correo electrónico y, en caso de solicitar comprobante fiscal en México (CFDI 4.0), RFC, denominación o razón social, régimen fiscal, uso de CFDI y código postal fiscal. Los datos de tarjeta bancaria serán procesados directamente por la pasarela de pago certificada y nunca se almacenan en los servidores de este Sitio Web.
+                <strong class="font-semibold text-tinta">{item.name}</strong> {item.role}
               </li>
-              <li>
-                <strong>Datos que NO recabamos:</strong> el Sitio Web no solicita ni recaba datos personales sensibles, ni recibe expedientes jurídicos o documentos de trabajo.
-              </li>
-            </ul>
-          </div>
+            ))
+          }
+        </ul>
+        <p class="mt-3 text-cuerpo text-secundario">
+          También los entregaríamos a una autoridad que los pida conforme a la ley. Al pagar pasas a la página de Stripe, que
+          tiene su propio aviso de privacidad.
+        </p>
+      </div>
 
-          <div>
-            <h3 class="font-semibold text-tinta">3. Finalidades del tratamiento</h3>
-            <p class="mt-1.5">
-              <strong>Finalidades primarias (necesarias para el servicio solicitado):</strong>
-            </p>
-            <ul class="mt-1.5 list-disc space-y-1 pl-5">
-              <li>En Fase 1: entregar la clave de licencia adquirida, permitir su reenvío al correo registrado, emitir el CFDI correspondiente y brindar soporte técnico sobre la instalación.</li>
-            </ul>
-            <p class="mt-2">
-              No utilizamos tus datos para envío de boletines publicitarios no solicitados ni comercializamos o cedemos listas de correo a terceros.
-            </p>
-          </div>
+      <div>
+        <h3 class={h3Class}>Cookies y analítica</h3>
+        <p class="mt-3 text-cuerpo text-secundario">
+          Este sitio no usa cookies de publicidad, píxeles de seguimiento ni herramientas de analítica de terceros.
+        </p>
+      </div>
 
-          <div>
-            <h3 class="font-semibold text-tinta">4. Cookies, rastreadores y analítica</h3>
-            <p class="mt-1.5">
-              Este Sitio Web no incorpora rastreadores publicitarios de terceros, píxeles de seguimiento comercial ni perfiles de comportamiento entre sitios.
-            </p>
-          </div>
+      <div>
+        <h3 class={h3Class}>Tus derechos</h3>
+        <p class="mt-3 text-cuerpo text-secundario">
+          Puedes pedirnos ver, corregir o borrar tus datos, oponerte a que los usemos o retirar tu consentimiento. Escríbenos a
+          <a href={`mailto:${PRIVACY_EMAIL}`} class="font-medium text-tinta underline decoration-oro underline-offset-4">{PRIVACY_EMAIL}</a>
+          desde el correo que nos diste y dinos qué necesitas. Te respondemos en los plazos que fija la ley.
+        </p>
+      </div>
 
-          <div>
-            <h3 class="font-semibold text-tinta">5. Derechos ARCO y revocación del consentimiento</h3>
-            <p class="mt-1.5">
-              En cualquier momento puedes ejercer tus derechos de Acceso, Rectificación, Cancelación u Oposición (ARCO), o revocar tu consentimiento, enviando una solicitud desde el correo registrado a <code class="rounded bg-operativo px-1.5 py-0.5 font-mono text-xs text-tinta">privacidad@lexcorporativo.com.mx</code> o <code class="rounded bg-operativo px-1.5 py-0.5 font-mono text-xs text-tinta">soporte@lexcorporativo.com.mx</code> indicando tu dirección de correo electrónico y la acción solicitada.
-            </p>
-          </div>
-        </div>
-      </article>
+      <div>
+        <h3 class={h3Class}>Cambios a este aviso</h3>
+        <p class="mt-3 text-cuerpo text-secundario">Cualquier cambio se publica en esta página, con su fecha.</p>
+      </div>
+    </section>
 
-      <!-- PARTE II: PRIVACIDAD Y ALMACENAMIENTO LOCAL DE LA APLICACIÓN DESKTOP -->
-      <article class="rounded-xl border border-slate-200 bg-papel p-6 shadow-card sm:p-8">
-        <div class="flex items-center gap-3 border-b border-slate-200 pb-4">
-          <div class="flex h-9 w-9 items-center justify-center rounded-md bg-tinta text-oro">
-            <Icon name="hard-drive" class="h-5 w-5" />
-          </div>
-          <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-oro-oscuro">
-              Parte II · Aplicación de Escritorio Instalada
-            </span>
-            <h2 class="font-editorial text-2xl font-semibold text-tinta">
-              Cómo procesa, cifra y elimina los datos Lex Corporativo Desktop
-            </h2>
-          </div>
-        </div>
+    <section aria-labelledby="programa" class="space-y-8 border-t border-slate-200 pt-16">
+      <h2 id="programa" class={h2Class}>El programa en tu computadora</h2>
+      <p class="text-cuerpo text-secundario">
+        Lex Corporativo guarda tu información en tu computadora, en la carpeta
+        <code class="font-mono text-apoyo text-tinta">%APPDATA%\Lex Corporativo</code>, y no envía datos sobre cómo lo usas.
+      </p>
 
-        <div class="mt-6 space-y-6 text-sm leading-relaxed text-secundario">
-          <p>
-            A diferencia de un servicio en la nube, <strong>Lex Corporativo Desktop</strong> opera instalada en tu computadora Windows y no envía telemetría de uso. Todo lo que generas o guardas vive en tu perfil de usuario de Windows bajo <code class="rounded bg-operativo px-1.5 py-0.5 font-mono text-xs text-tinta">%APPDATA%\Lex Corporativo</code>:
-          </p>
+      <div>
+        <h3 class={h3Class}>Qué guarda y cómo lo protege</h3>
+        <dl class="mt-3 divide-y divide-slate-200 border-y border-slate-200">
+          {
+            stored.map((item) => (
+              <div class="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-5 sm:gap-6">
+                <dt class="text-apoyo font-medium text-tinta sm:col-span-2">{item.what}</dt>
+                <dd class="text-apoyo text-secundario sm:col-span-3">{item.how}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
 
-          <div class="overflow-x-auto rounded-lg border border-slate-200">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-operativo text-tinta">
-                <tr class="border-b border-slate-200">
-                  <th class="px-4 py-3 font-semibold">Archivo o carpeta</th>
-                  <th class="px-4 py-3 font-semibold">Contenido</th>
-                  <th class="px-4 py-3 font-semibold">Protección técnica</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-200">
-                <tr>
-                  <td class="px-4 py-3 font-mono font-semibold text-tinta">byok-settings.json</td>
-                  <td class="px-4 py-3">Preferencias y tu clave de IA</td>
-                  <td class="px-4 py-3">La clave se cifra con el cifrado de Windows (DPAPI) de tu usuario; no puede leerse desde otra cuenta.</td>
-                </tr>
-                <tr>
-                  <td class="px-4 py-3 font-mono font-semibold text-tinta">CaseVault\vault.db</td>
-                  <td class="px-4 py-3">Portafolio: asuntos, documentos, análisis y borradores</td>
-                  <td class="px-4 py-3">Contenido, nombres de asunto y nombres de archivo cifrados en reposo con DPAPI.</td>
-                </tr>
-                <tr>
-                  <td class="px-4 py-3 font-mono font-semibold text-tinta">draft-recovery.bin</td>
-                  <td class="px-4 py-3">Copia de la redacción en curso ante cierre inesperado</td>
-                  <td class="px-4 py-3">Cifrada con DPAPI; se elimina automáticamente al guardar o descartar el borrador.</td>
-                </tr>
-                <tr>
-                  <td class="px-4 py-3 font-mono font-semibold text-tinta">lance_data\</td>
-                  <td class="px-4 py-3">Copia local del corpus ({corpusManifest.summary.configuredLaws} ordenamientos) y tabla temporal de fragmentos</td>
-                  <td class="px-4 py-3">Los fragmentos temporales se cifran al indexarse, se eliminan al terminar cada auditoría y el archivo se reescribe; además se purgan al arrancar los mayores a 24 h.</td>
-                </tr>
-                <tr>
-                  <td class="px-4 py-3 font-mono font-semibold text-tinta">logs\trace_ledger.jsonl</td>
-                  <td class="px-4 py-3">Bitácora de trazabilidad: hashes, modelo usado y tiempos</td>
-                  <td class="px-4 py-3">Sanitizada; no contiene texto de documentos ni claves. Exportable desde Configuración → Datos.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+      <div>
+        <h3 class={h3Class}>Qué sale de tu computadora</h3>
+        <ul class={listClass}>
+          {leaves.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
 
-          <div>
-            <h3 class="font-semibold text-tinta">Qué sale de tu equipo</h3>
-            <ul class="mt-2 list-disc space-y-1.5 pl-5">
-              <li>
-                <strong>Mientras no uses funciones con IA ni actives actualizaciones:</strong> no sale información de tu equipo. El buscador normativo, el lector íntegro de leyes, la revisión básica por reglas, las plantillas y el portafolio operan localmente.
-              </li>
-              <li>
-                <strong>Al auditar o redactar con IA (BYOK):</strong> la aplicación envía directamente al proveedor que elegiste (Google Gemini, OpenAI o Anthropic) el texto de la tarea, los fragmentos legales recuperados del corpus, el contrato de salida y el texto extraído del documento recortado al límite que configures. Antes de enviar puedes revisar el desglose de secciones y caracteres. Nunca se envían tus archivos originales ni la bóveda. Los costos y las políticas de tratamiento del proveedor elegido dependen del contrato que mantengas con dicho proveedor.
-              </li>
-              <li>
-                <strong>Actualizaciones:</strong> vienen apagadas por defecto y se mantienen deshabilitadas bajo el ajuste de <em>Privacidad estricta</em>. Sólo si las activas o pulsas manualmente “Buscar actualizaciones”, la aplicación consulta si existe una versión nueva publicada.
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 class="font-semibold text-tinta">Procedimiento de borrado completo en el equipo</h3>
-            <p class="mt-1.5">
-              Por diseño, desinstalar la aplicación desde Windows <strong>no</strong> elimina tu carpeta de datos para evitar que una actualización o reinstalación borre tu portafolio. Si deseas eliminar absolutamente todos los datos del equipo:
-            </p>
-            <ol class="mt-2 list-decimal space-y-1.5 pl-5">
-              <li>Abre la aplicación → <strong>Configuración → Datos → Eliminar todos los datos</strong> (confirma escribiendo <code class="font-mono text-xs text-tinta">ELIMINAR</code>). Esto borra el portafolio y la copia de recuperación.</li>
-              <li>Ve a <strong>Configuración → Inteligencia artificial</strong> y elimina la clave de cada proveedor que hayas configurado.</li>
-              <li>Cierra la aplicación y desinstálala desde <strong>Configuración de Windows → Aplicaciones → Lex Corporativo</strong>.</li>
-              <li>Borra manualmente la carpeta <code class="font-mono text-xs text-tinta">%APPDATA%\Lex Corporativo</code> en el Explorador de archivos de Windows y, si lo deseas, revoca la clave en el panel de tu proveedor de IA.</li>
-            </ol>
-          </div>
-        </div>
-      </article>
-    </div>
-  </section>
+      <div>
+        <h3 class={h3Class}>Cómo borrar todo</h3>
+        <p class="mt-3 text-cuerpo text-secundario">
+          Desinstalar el programa no borra tus datos, para que una actualización o una reinstalación no se lleve tu portafolio.
+          Para borrarlo todo:
+        </p>
+        <ol class="mt-3 list-decimal space-y-2 pl-5 text-cuerpo text-secundario marker:font-semibold marker:text-tinta">
+          {eraseSteps.map((step) => <li>{step}</li>)}
+        </ol>
+      </div>
+    </section>
+  </div>
 </BaseLayout>

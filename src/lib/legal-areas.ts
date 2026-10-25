@@ -73,7 +73,7 @@ export const LEGAL_AREA_INFO: Record<LegalArea, LegalAreaInfo> = {
 export const DEFAULT_BYOK_MODELS = {
   gemini: 'gemini-3.5-flash-lite',
   openai: 'gpt-4o-mini',
-  anthropic: 'claude-sonnet-4-20250514',
+  anthropic: 'claude-sonnet-4-6',
 } as const;
 
 export type ByokProvider = keyof typeof DEFAULT_BYOK_MODELS;

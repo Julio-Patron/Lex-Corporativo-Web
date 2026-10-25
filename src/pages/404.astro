@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CONTACT_EMAIL } from '../lib/contact';
+---
+
+<!-- Página para direcciones que no existen; Vercel la sirve con estado 404 -->
+<BaseLayout title="Página no encontrada — Lex Corporativo" noindex>
+  <section class="bg-papel py-24 lg:py-32">
+    <div class="contenedor max-w-[46rem]">
+      <p class="text-nota font-semibold text-secundario">Error 404</p>
+      <h1 class="mt-3 font-editorial text-titulo-2 font-semibold text-tinta">Esta página no existe</h1>
+      <p class="mt-4 text-entrada text-secundario">
+        Puede que la dirección esté mal escrita o que la página ya no esté disponible.
+      </p>
+      <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+        <a
+          href="/"
+          class="inline-flex items-center justify-center rounded-lg bg-tinta px-6 py-3.5 text-apoyo font-semibold text-papel shadow-sm transition-colors hover:bg-tinta-soft"
+        >
+          Ir al inicio
+        </a>
+        <a href={`mailto:${CONTACT_EMAIL}`} class="text-apoyo font-semibold text-tinta underline decoration-oro underline-offset-4">
+          Escríbenos
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
