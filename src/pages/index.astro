@@ -234,6 +234,38 @@ const localFiles = [
   { path: 'logs\\trace_ledger.jsonl', content: 'Registro de actividad', protection: 'Sin contenido de documentos ni claves' },
 ];
 
+// Preguntas frecuentes: las dudas que frenan una compra B2B, respondidas sin promesas absolutas. La sexta cambia
+// con el estado de la app en Microsoft Store.
+const storePublished = releaseManifest.storeStatus === 'published';
+const faq: Array<{ q: string; a: string }> = [
+  {
+    q: '¿Me dan factura?',
+    a: `Sí, CFDI 4.0. Captura tu RFC y datos fiscales al pagar, o escríbenos a ${CONTACT_EMAIL} con tu folio dentro del mes de la compra.`,
+  },
+  {
+    q: '¿La licencia se renueva sola?',
+    a: 'No. Pagas una vez por 12 meses y no hay cargos automáticos. Al cumplir el año, si quieres seguir, compras una clave nueva.',
+  },
+  {
+    q: '¿Qué pasa si no renuevo?',
+    a: 'Auditar y Generar piden una licencia vigente. El Buscador, las Leyes, tu Portafolio y tus respaldos siguen disponibles en tu computadora.',
+  },
+  {
+    q: '¿Puedo cambiar de equipo?',
+    a: `Cada licencia cubre hasta ${DEVICES_PER_LICENSE} equipos personales con Windows. Para mover una activación a otro equipo, escríbenos con tu folio.`,
+  },
+  {
+    q: '¿La inteligencia artificial tiene costo aparte?',
+    a: 'Sí. Es opcional y la pagas directamente a tu proveedor con tu propia cuenta. El programa funciona sin ella.',
+  },
+  {
+    q: '¿Cuándo puedo descargar el programa?',
+    a: storePublished
+      ? `Ahora, desde Microsoft Store, con ${TRIAL_DAYS} días de prueba gratuita antes de comprar.`
+      : `Microsoft está certificando la versión ${releaseManifest.version}. La descarga se habilita en Microsoft Store al publicarse, con ${TRIAL_DAYS} días de prueba.`,
+  },
+];
+
 const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
 ---
 
@@ -740,6 +772,26 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
       </section>
     )
   }
+
+  <!-- Preguntas frecuentes: visibles en Fase 0 y Fase 1, con el mismo desplegable que la ficha técnica -->
+  <section id="preguntas" class="scroll-mt-20 bg-operativo py-20 lg:py-seccion">
+    <div class="contenedor">
+      <h2 class={headingClass}>Preguntas frecuentes</h2>
+      <div class="mt-10 space-y-3">
+        {
+          faq.map((item) => (
+            <details class="rounded-xl bg-papel px-6 ring-1 ring-slate-200">
+              <summary class="flex items-center justify-between gap-4 py-4 text-apoyo font-semibold text-tinta">
+                {item.q}
+                <Icon name="chevron-down" class="desplegable-indicador shrink-0 text-secundario" />
+              </summary>
+              <p class="border-t border-slate-200 py-4 text-cuerpo text-secundario">{item.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
 </BaseLayout>
 
 <script>
