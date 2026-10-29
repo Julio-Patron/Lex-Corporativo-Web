@@ -1,0 +1,28 @@
+---
+// /comprar/no-disponible: aviso con diseño cuando /api/checkout no logra abrir el pago (Stripe sin respuesta o
+// configuración incompleta). Página estática; no indexable.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CONTACT_EMAIL } from '../../lib/contact';
+
+const linkClass = 'font-medium text-tinta underline decoration-oro underline-offset-4';
+---
+
+<BaseLayout title="No pudimos abrir el pago — Lex Corporativo" noindex>
+  <section class="bg-papel py-20 lg:py-28">
+    <div class="contenedor max-w-[50rem]">
+      <h1 class="font-editorial text-titulo-2 font-semibold text-tinta">No pudimos abrir el pago</h1>
+      <p class="mt-4 text-entrada text-secundario">
+        Intenta de nuevo en unos minutos. Si el problema sigue, escríbenos y te ayudamos a completar la compra.
+      </p>
+      <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+        <a
+          href="/#licencia"
+          class="inline-flex items-center justify-center rounded-lg bg-tinta px-6 py-3.5 text-apoyo font-semibold text-papel shadow-sm transition-colors hover:bg-tinta-soft"
+        >
+          Volver a la licencia
+        </a>
+        <a href={`mailto:${CONTACT_EMAIL}`} class={linkClass}>{CONTACT_EMAIL}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

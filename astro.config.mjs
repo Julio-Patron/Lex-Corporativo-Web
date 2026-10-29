@@ -18,6 +18,7 @@ const comercio = {
       if (commerceMode === 'off') return;
       injectRoute({ pattern: '/descargar', entrypoint: './src/commerce/pages/descargar.astro' });
       injectRoute({ pattern: '/comprar/gracias', entrypoint: './src/commerce/pages/gracias.astro' });
+      injectRoute({ pattern: '/comprar/no-disponible', entrypoint: './src/commerce/pages/no-disponible.astro' });
       injectRoute({ pattern: '/api/checkout', entrypoint: './src/commerce/pages/checkout.ts' });
       injectRoute({ pattern: '/api/stripe/webhook', entrypoint: './src/commerce/pages/stripe-webhook.ts' });
     },
