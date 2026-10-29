@@ -2,7 +2,7 @@
   "name": "lex-corporativo-web",
   "version": "0.1.0",
   "private": true,
-  "description": "Sitio web comercial de Lex Corporativo Desktop (Fase 0: sin venta)",
+  "description": "Sitio web comercial de Lex Corporativo (licencia anual, Microsoft Store)",
   "repository": {
     "type": "git",
     "url": "https://github.com/Julio-Patron/Lex-Corporativo-Web.git"
