@@ -6,16 +6,17 @@ import ProductCapture from '../components/ProductCapture.astro';
 import { releaseManifest, corpusManifest, formatCount, getLawsByArea, getOfficialReviewRange } from '../lib/manifests';
 import { BYOK_PROVIDER_LABELS } from '../lib/legal-areas';
 import { CONTACT_EMAIL } from '../lib/contact';
-import { commerceEnabled, DEVICES_PER_LICENSE, formatPesos, REGULAR_PRICE_MXN, TRIAL_DAYS } from '../lib/commerce';
-import { stripeConfig } from '../commerce/server';
-import { getLicenseOffer, MAX_LICENSES_PER_ORDER } from '../commerce/stripe';
+import { commerceEnabled, DEVICES_PER_LICENSE, formatPesos, LAUNCH_PRICE_MXN, REGULAR_PRICE_MXN, TRIAL_DAYS } from '../lib/commerce';
+import { stripeConfigIfPresent } from '../commerce/server';
+import { MAX_LICENSES_PER_ORDER, verifyLicensePrice } from '../commerce/stripe';
 
-// Con la venta activa, el precio se lee de Stripe en la build; si falta o no es válido, la build falla.
-async function loadOffer() {
-  const { stripe, priceId } = stripeConfig();
-  return getLicenseOffer(stripe, priceId);
+// Con la venta activa, el sitio muestra LAUNCH_PRICE_MXN y, si la build tiene las llaves de Stripe (Vercel), comprueba
+// que el precio real cobra lo mismo; si difiere, la build falla. Sin llaves (CI) sólo avisa.
+if (commerceEnabled) {
+  const config = stripeConfigIfPresent();
+  if (config) await verifyLicensePrice(config.stripe, config.priceId, LAUNCH_PRICE_MXN);
+  else console.warn('[venta] Sin llaves de Stripe en esta build: no se verificó el precio publicado.');
 }
-const offer = commerceEnabled ? await loadOffer() : null;
 
 const lawsByArea = getLawsByArea();
 const lawCount = corpusManifest.summary.configuredLaws;
@@ -632,10 +633,10 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
     </div>
   </section>
 
-  <!-- Con la venta abierta, «Licencia»: precio leído de Stripe, compra con Stripe Checkout y prueba gratuita.
+  <!-- Con la venta abierta, «Licencia»: precio de lanzamiento del sitio, compra con Stripe Checkout y prueba gratuita.
        En Fase 0, «Disponibilidad»: el estado de la venta en palabras simples y un correo para quien quiere saber más. -->
   {
-    offer ? (
+    commerceEnabled ? (
       <section id="licencia" class="scroll-mt-20 bg-papel py-20 lg:py-seccion">
         <div class="contenedor">
           <h2 class={headingClass}>Licencia</h2>
@@ -643,19 +644,19 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
             <div class="rounded-xl bg-operativo p-7 ring-1 ring-slate-200 lg:col-span-5">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <p class="text-apoyo font-semibold text-secundario">Licencia anual · 12 meses</p>
-                {offer.amount < REGULAR_PRICE_MXN && (
+                {LAUNCH_PRICE_MXN < REGULAR_PRICE_MXN && (
                   <span class="rounded-full bg-oro/20 px-2.5 py-0.5 text-nota font-semibold text-tinta">
                     Precio de lanzamiento
                   </span>
                 )}
               </div>
-              {offer.amount < REGULAR_PRICE_MXN && (
+              {LAUNCH_PRICE_MXN < REGULAR_PRICE_MXN && (
                 <p class="mt-2 text-apoyo text-secundario">
                   Regular <span class="line-through">{formatPesos(REGULAR_PRICE_MXN)} MXN</span>
                 </p>
               )}
               <p class="mt-1 font-editorial text-titulo-1 font-semibold text-tinta">
-                {formatPesos(offer.amount)} <span class="text-entrada font-sans font-medium text-secundario">MXN</span>
+                {formatPesos(LAUNCH_PRICE_MXN)} <span class="text-entrada font-sans font-medium text-secundario">MXN</span>
               </p>
               <p class="mt-2 text-apoyo text-secundario">Pago único por 12 meses, IVA incluido. Sin cargos automáticos.</p>
               <form method="post" action="/api/checkout" class="mt-7">

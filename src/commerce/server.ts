@@ -37,6 +37,11 @@ export function stripeConfig() {
   return { stripe: createStripe(env.STRIPE_SECRET_KEY), priceId: env.STRIPE_PRICE_LICENCIA };
 }
 
+/** Igual que stripeConfig, pero devuelve null si faltan las llaves (la build de CI compila sin ellas). */
+export function stripeConfigIfPresent(): ReturnType<typeof stripeConfig> | null {
+  return STRIPE_SECRET_KEY && STRIPE_PRICE_LICENCIA ? stripeConfig() : null;
+}
+
 export function webhookSecret(): string {
   return required({ STRIPE_WEBHOOK_SECRET }).STRIPE_WEBHOOK_SECRET;
 }

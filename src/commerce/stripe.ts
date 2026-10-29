@@ -63,23 +63,24 @@ export function isPaid(session: Stripe.Checkout.Session): boolean {
   return session.status === 'complete' && session.payment_status !== 'unpaid';
 }
 
-export interface LicenseOffer {
-  /** Importe con IVA, en pesos. */
-  amount: number;
-  productName: string;
-}
-
-/** Lee el precio publicado en Stripe; los importes nunca se escriben a mano en el sitio. */
-export async function getLicenseOffer(stripe: Stripe, priceId: string): Promise<LicenseOffer> {
-  const price = await stripe.prices.retrieve(priceId, { expand: ['product'] });
+/**
+ * Comprueba que el precio de Stripe cobra exactamente lo que publica el sitio (LAUNCH_PRICE_MXN), como pago único
+ * en pesos con IVA incluido. Se ejecuta al compilar cuando hay llaves; si algo difiere, la build falla.
+ */
+export async function verifyLicensePrice(stripe: Stripe, priceId: string, expectedMxn: number): Promise<void> {
+  const price = await stripe.prices.retrieve(priceId);
+  const expectedCents = Math.round(expectedMxn * 100);
   const problems = [
     !price.active && 'no está activo',
     price.type !== 'one_time' && 'no es de pago único',
     price.currency !== 'mxn' && 'no está en pesos',
     price.tax_behavior !== 'inclusive' && 'no incluye el IVA (tax_behavior: inclusive)',
     price.unit_amount === null && 'no tiene importe fijo',
+    price.unit_amount !== null &&
+      price.unit_amount !== expectedCents &&
+      `cobra ${formatMxn(price.unit_amount / 100)} y el sitio publica ${formatMxn(expectedMxn)}`,
   ].filter(Boolean);
   if (problems.length > 0) throw new Error(`El precio ${priceId} de Stripe ${problems.join(', ')}.`);
-  const product = price.product as Stripe.Product;
-  return { amount: (price.unit_amount ?? 0) / 100, productName: product.name };
 }
+
+const formatMxn = (amount: number) => `${new Intl.NumberFormat('en-US').format(amount)} MXN`;

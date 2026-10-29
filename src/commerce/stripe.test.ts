@@ -1,6 +1,6 @@
 import type Stripe from 'stripe';
 import { describe, expect, it, vi } from 'vitest';
-import { checkoutSessionParams, getLicenseOffer, isPaid, MAX_LICENSES_PER_ORDER, orderFromSession } from './stripe';
+import { checkoutSessionParams, isPaid, MAX_LICENSES_PER_ORDER, orderFromSession, verifyLicensePrice } from './stripe';
 
 const session = (overrides: Partial<Stripe.Checkout.Session> = {}) =>
   ({
@@ -48,18 +48,22 @@ describe('sesión de Checkout', () => {
   });
 });
 
-describe('precio publicado', () => {
-  const stripeWith = (price: Partial<Stripe.Price>) =>
-    ({ prices: { retrieve: vi.fn().mockResolvedValue({ active: true, type: 'one_time', currency: 'mxn', tax_behavior: 'inclusive', unit_amount: 349000, product: { name: 'Licencia anual' }, ...price }) } }) as unknown as Stripe;
+describe('verificación del precio publicado', () => {
+  const price = (overrides: Partial<Stripe.Price> = {}) =>
+    ({ active: true, type: 'one_time', currency: 'mxn', tax_behavior: 'inclusive', unit_amount: 149000, product: { name: 'Licencia anual' }, ...overrides }) as unknown as Stripe.Price;
+  const stripeWith = (p: Stripe.Price) => ({ prices: { retrieve: vi.fn().mockResolvedValue(p) } }) as unknown as Stripe;
 
-  it('devuelve el importe en pesos', async () => {
-    await expect(getLicenseOffer(stripeWith({}), 'price_123')).resolves.toEqual({ amount: 3490, productName: 'Licencia anual' });
+  it('acepta el precio anual de lanzamiento', async () => {
+    await expect(verifyLicensePrice(stripeWith(price()), 'price_1', 1490)).resolves.toBeUndefined();
   });
 
-  it('rechaza precios que no son de pago único en pesos con IVA incluido', () =>
-    Promise.all([
-      expect(getLicenseOffer(stripeWith({ type: 'recurring' }), 'price_123')).rejects.toThrow(/pago único/),
-      expect(getLicenseOffer(stripeWith({ currency: 'usd' }), 'price_123')).rejects.toThrow(/pesos/),
-      expect(getLicenseOffer(stripeWith({ tax_behavior: 'exclusive' }), 'price_123')).rejects.toThrow(/IVA/),
-    ]));
+  it('rechaza un importe distinto al del sitio', async () => {
+    await expect(verifyLicensePrice(stripeWith(price({ unit_amount: 139900 })), 'price_1', 1490)).rejects.toThrow(/1,?490/);
+  });
+
+  it('rechaza precio inactivo, recurrente, en otra moneda o sin IVA incluido', async () => {
+    for (const bad of [{ active: false }, { type: 'recurring' }, { currency: 'usd' }, { tax_behavior: 'exclusive' }] as Partial<Stripe.Price>[]) {
+      await expect(verifyLicensePrice(stripeWith(price(bad)), 'price_1', 1490)).rejects.toThrow();
+    }
+  });
 });

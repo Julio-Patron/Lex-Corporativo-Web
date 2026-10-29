@@ -12,7 +12,13 @@ export const TRIAL_DAYS = 7;
 export const LICENSE_DURATION_DAYS = 365;
 export const DEVICES_PER_LICENSE = 2;
 
-/** Precio regular de referencia en pesos mexicanos (el importe cobrado se lee de Stripe). */
+/**
+ * Precio de lanzamiento que muestra el sitio, en pesos con IVA incluido. La build de Vercel comprueba que Stripe
+ * cobra exactamente este importe (verifyLicensePrice); cambiarlo implica cambiar también el precio en Stripe.
+ */
+export const LAUNCH_PRICE_MXN = 1490;
+
+/** Precio regular de referencia en pesos mexicanos; se muestra tachado mientras sea mayor que el de lanzamiento. */
 export const REGULAR_PRICE_MXN = 4900;
 
 /** Identificador y enlace oficial de Lex Corporativo en Microsoft Store. */
