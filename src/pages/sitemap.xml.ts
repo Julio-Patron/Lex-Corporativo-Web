@@ -3,11 +3,13 @@ import { commerceEnabled } from '../lib/commerce';
 
 export const GET: APIRoute = ({ site }) => {
   const baseUrl = site?.toString().replace(/\/$/, '') ?? 'https://lexcorporativo.com.mx';
-  const lastMod = '2026-10-25';
+  const lastMod = '2026-10-29';
   const pages = [
     { path: '/', priority: '1.0' },
     ...(commerceEnabled ? [{ path: '/descargar', priority: '0.8' }] : []),
     { path: '/privacidad', priority: '0.7' },
+    { path: '/terminos', priority: '0.6' },
+    { path: '/reembolsos', priority: '0.6' },
   ];
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

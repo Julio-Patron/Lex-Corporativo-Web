@@ -6,7 +6,7 @@ import ProductCapture from '../components/ProductCapture.astro';
 import { releaseManifest, corpusManifest, formatCount, getLawsByArea, getOfficialReviewRange } from '../lib/manifests';
 import { BYOK_PROVIDER_LABELS } from '../lib/legal-areas';
 import { CONTACT_EMAIL } from '../lib/contact';
-import { commerceEnabled, formatPesos, TRIAL_DAYS } from '../lib/commerce';
+import { commerceEnabled, DEVICES_PER_LICENSE, formatPesos, REGULAR_PRICE_MXN, TRIAL_DAYS } from '../lib/commerce';
 import { stripeConfig } from '../commerce/server';
 import { getLicenseOffer, MAX_LICENSES_PER_ORDER } from '../commerce/stripe';
 
@@ -184,7 +184,7 @@ const techSheet = [
       { label: 'Revisión oficial', value: reviewPeriodShort },
       { label: 'Inteligencia artificial', value: `Opcional, con tu cuenta de ${byokProviderNames}` },
       { label: 'Estado', value: inTesting ? 'En pruebas con usuarios' : `Versión ${releaseManifest.version}` },
-      { label: 'Licencia', value: 'Por computadora, con pago único en pesos y factura' },
+      { label: 'Licencia', value: `Anual (hasta ${DEVICES_PER_LICENSE} equipos), pago único en pesos y factura` },
     ],
   },
 ];
@@ -641,32 +641,51 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
           <h2 class={headingClass}>Licencia</h2>
           <div class="mt-10 grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
             <div class="rounded-xl bg-operativo p-7 ring-1 ring-slate-200 lg:col-span-5">
-              <p class="text-apoyo font-semibold text-secundario">Por computadora</p>
-              <p class="mt-2 font-editorial text-titulo-1 font-semibold text-tinta">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="text-apoyo font-semibold text-secundario">Licencia anual · 12 meses</p>
+                {offer.amount < REGULAR_PRICE_MXN && (
+                  <span class="rounded-full bg-oro/20 px-2.5 py-0.5 text-nota font-semibold text-tinta">
+                    Precio de lanzamiento
+                  </span>
+                )}
+              </div>
+              {offer.amount < REGULAR_PRICE_MXN && (
+                <p class="mt-2 text-apoyo text-secundario">
+                  Regular <span class="line-through">{formatPesos(REGULAR_PRICE_MXN)} MXN</span>
+                </p>
+              )}
+              <p class="mt-1 font-editorial text-titulo-1 font-semibold text-tinta">
                 {formatPesos(offer.amount)} <span class="text-entrada font-sans font-medium text-secundario">MXN</span>
               </p>
-              <p class="mt-2 text-apoyo text-secundario">Pago único, IVA incluido. Sin vencimiento.</p>
+              <p class="mt-2 text-apoyo text-secundario">Pago único por 12 meses, IVA incluido. Sin cargos automáticos.</p>
               <form method="post" action="/api/checkout" class="mt-7">
                 <button
                   type="submit"
                   class="w-full rounded-lg bg-tinta px-6 py-3.5 text-apoyo font-semibold text-papel shadow-sm transition-colors hover:bg-tinta-soft"
                 >
-                  Comprar licencia
+                  Comprar licencia anual
                 </button>
               </form>
               <a
                 href="/descargar"
                 class="mt-3 block rounded-lg px-6 py-3 text-center text-apoyo font-semibold text-tinta ring-1 ring-slate-300 transition-colors hover:bg-papel"
               >
-                Descargar prueba gratuita
+                Descargar prueba gratuita ({TRIAL_DAYS} días)
               </a>
+              <p class="mt-4 text-nota text-secundario">
+                Al comprar aceptas los{' '}
+                <a href="/terminos" class="underline decoration-slate-300 underline-offset-4 hover:text-tinta">Términos</a>, la{' '}
+                <a href="/reembolsos" class="underline decoration-slate-300 underline-offset-4 hover:text-tinta">Política de reembolsos</a> y el{' '}
+                <a href="/privacidad" class="underline decoration-slate-300 underline-offset-4 hover:text-tinta">Aviso de privacidad</a>.
+              </p>
             </div>
             <ul class="space-y-4 lg:col-span-7">
               {[
-                `Pruébalo gratis ${TRIAL_DAYS} días antes de comprar.`,
-                'Recibes una clave por computadora al pagar, en pantalla y por correo. Se activa sin internet.',
+                `Pruébalo gratis ${TRIAL_DAYS} días desde Microsoft Store antes de comprar.`,
+                `Cada licencia cubre hasta ${DEVICES_PER_LICENSE} equipos personales con Windows e incluye las actualizaciones del año. Se activa sin internet.`,
+                'Si al cumplir el año decides no renovar, tu Portafolio, tus respaldos y la consulta de Leyes siguen disponibles en tu computadora.',
                 'La inteligencia artificial es opcional y la pagas aparte, directamente con tu proveedor.',
-                'Para tu factura, captura tu RFC al pagar.',
+                'Para tu factura (CFDI 4.0), captura tu RFC al pagar.',
               ].map((item) => (
                 <li class="flex gap-3 text-cuerpo text-secundario">
                   <Icon name="check-circle" class="mt-1 h-4 w-4 shrink-0 text-oro-oscuro" />
@@ -676,7 +695,7 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
               <li class="flex gap-3 text-cuerpo text-secundario">
                 <Icon name="mail" class="mt-1 h-4 w-4 shrink-0 text-oro-oscuro" />
                 <span>
-                  ¿Más de {MAX_LICENSES_PER_ORDER} computadoras? Escríbenos a{' '}
+                  ¿Más de {MAX_LICENSES_PER_ORDER} licencias? Escríbenos a{' '}
                   <a href={`mailto:${CONTACT_EMAIL}`} class="font-medium text-tinta underline decoration-oro underline-offset-4">
                     {CONTACT_EMAIL}
                   </a>

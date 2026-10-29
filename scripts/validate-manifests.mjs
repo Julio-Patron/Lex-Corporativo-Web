@@ -60,19 +60,38 @@ if (sumEntries !== corpus.summary.corpusEntries) {
   fail(`La suma de entradas por ley (${sumEntries}) no coincide con corpusEntries (${corpus.summary.corpusEntries}).`);
 }
 
-// Regla §2 y §7: el sitio comercial no abre en Fase 1 (venta/descarga pública) ni en canal stable sin firma Authenticode.
+const distribution = release.distribution ?? 'direct';
+if (distribution !== 'microsoft-store' && distribution !== 'direct') {
+  fail(`release.distribution inválido: ${distribution}. Use "microsoft-store" o "direct".`);
+}
+
+// Regla §2 y §7: el sitio comercial sólo abre en Fase 1 / canal stable mediante Microsoft Store (firmado por Microsoft)
+// o mediante instalador directo con firma Authenticode.
 const effectivePhase = Number(process.env.SITE_PHASE ?? release.sitePhase ?? 0);
 
 if (release.channel === 'stable' || effectivePhase >= 1) {
-  if (release.installer.signed !== true) {
-    fail(
-      'Regla §2/§7 violada: no se permite publicar Fase 1 ni canal "stable" con un instalador sin firma (signed: false).'
-    );
-  }
-  if (!release.installer.signer || !release.installer.thumbprint || !release.installer.url) {
-    fail(
-      'En Fase 1 / canal stable son obligatorios installer.signer, installer.thumbprint e installer.url.'
-    );
+  if (distribution === 'microsoft-store') {
+    const storeUrlRegex = /^https:\/\/apps\.microsoft\.com\/detail\/[A-Za-z0-9]+$/i;
+    if (typeof release.storeUrl !== 'string' || !storeUrlRegex.test(release.storeUrl)) {
+      fail('Con distribution "microsoft-store" en Fase 1 / canal stable, release.storeUrl debe ser un enlace válido de Microsoft Store.');
+    }
+    if (typeof release.storeId !== 'string' || !/^[A-Za-z0-9]{10,16}$/.test(release.storeId)) {
+      fail('Con distribution "microsoft-store" en Fase 1 / canal stable, release.storeId es obligatorio.');
+    }
+    if (release.installer.signed !== true && release.installer.url !== null) {
+      fail('Con instalador directo sin firma (signed: false), installer.url debe permanecer en null.');
+    }
+  } else {
+    if (release.installer.signed !== true) {
+      fail(
+        'Regla §2/§7 violada: no se permite publicar Fase 1 ni canal "stable" con un instalador directo sin firma (signed: false).'
+      );
+    }
+    if (!release.installer.signer || !release.installer.thumbprint || !release.installer.url) {
+      fail(
+        'En Fase 1 / canal stable con distribución directa son obligatorios installer.signer, installer.thumbprint e installer.url.'
+      );
+    }
   }
 }
 
@@ -88,5 +107,5 @@ if (effectivePhase === 0 && release.installer.signed === false && release.instal
 }
 
 console.log(
-  `\x1b[32m[validate-manifests] OK:\x1b[0m Fase ${effectivePhase} · Versión ${release.version} (${release.channel}) · Corpus ${corpus.corpusVersion} (${corpus.summary.configuredLaws} ordenamientos, ${corpus.summary.corpusEntries} disposiciones).`
+  `\x1b[32m[validate-manifests] OK:\x1b[0m Fase ${effectivePhase} · Canal ${distribution} · Versión ${release.version} (${release.channel}) · Corpus ${corpus.corpusVersion} (${corpus.summary.configuredLaws} ordenamientos, ${corpus.summary.corpusEntries} disposiciones).`
 );

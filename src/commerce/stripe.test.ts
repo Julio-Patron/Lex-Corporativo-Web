@@ -15,7 +15,7 @@ const session = (overrides: Partial<Stripe.Checkout.Session> = {}) =>
   }) as unknown as Stripe.Checkout.Session;
 
 describe('sesión de Checkout', () => {
-  it('cobra la licencia en pesos sin fijar métodos de pago y pide titular y RFC', () => {
+  it('cobra la licencia anual en pesos sin fijar métodos de pago y pide titular y RFC', () => {
     const params = checkoutSessionParams({ origin: 'https://lexcorporativo.com.mx', priceId: 'price_123' });
     expect(params).not.toHaveProperty('payment_method_types');
     expect(params.mode).toBe('payment');
@@ -29,7 +29,7 @@ describe('sesión de Checkout', () => {
     expect(params.integration_identifier).toMatch(/_[a-z]{8}$/);
   });
 
-  it('arma el pedido con el titular capturado y el número de computadoras', () => {
+  it('arma el pedido con el titular capturado y el número de licencias', () => {
     expect(orderFromSession(session())).toEqual({
       sessionId: 'cs_test_123',
       createdAt: 1_761_416_000,
@@ -50,15 +50,16 @@ describe('sesión de Checkout', () => {
 
 describe('precio publicado', () => {
   const stripeWith = (price: Partial<Stripe.Price>) =>
-    ({ prices: { retrieve: vi.fn().mockResolvedValue({ active: true, type: 'one_time', currency: 'mxn', tax_behavior: 'inclusive', unit_amount: 499000, product: { name: 'Licencia perpetua' }, ...price }) } }) as unknown as Stripe;
+    ({ prices: { retrieve: vi.fn().mockResolvedValue({ active: true, type: 'one_time', currency: 'mxn', tax_behavior: 'inclusive', unit_amount: 349000, product: { name: 'Licencia anual' }, ...price }) } }) as unknown as Stripe;
 
   it('devuelve el importe en pesos', async () => {
-    await expect(getLicenseOffer(stripeWith({}), 'price_123')).resolves.toEqual({ amount: 4990, productName: 'Licencia perpetua' });
+    await expect(getLicenseOffer(stripeWith({}), 'price_123')).resolves.toEqual({ amount: 3490, productName: 'Licencia anual' });
   });
 
-  it('rechaza precios que no son de pago único en pesos con IVA incluido', async () => {
-    await expect(getLicenseOffer(stripeWith({ type: 'recurring' }), 'price_123')).rejects.toThrow(/pago único/);
-    await expect(getLicenseOffer(stripeWith({ currency: 'usd' }), 'price_123')).rejects.toThrow(/pesos/);
-    await expect(getLicenseOffer(stripeWith({ tax_behavior: 'exclusive' }), 'price_123')).rejects.toThrow(/IVA/);
-  });
+  it('rechaza precios que no son de pago único en pesos con IVA incluido', () =>
+    Promise.all([
+      expect(getLicenseOffer(stripeWith({ type: 'recurring' }), 'price_123')).rejects.toThrow(/pago único/),
+      expect(getLicenseOffer(stripeWith({ currency: 'usd' }), 'price_123')).rejects.toThrow(/pesos/),
+      expect(getLicenseOffer(stripeWith({ tax_behavior: 'exclusive' }), 'price_123')).rejects.toThrow(/IVA/),
+    ]));
 });

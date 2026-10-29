@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import legal from '../data/legal.json';
+import { TRIAL_DAYS } from '../lib/commerce';
+import { SUPPORT_EMAIL } from '../lib/contact';
+
+const h2Class = 'font-editorial text-titulo-3 font-semibold text-tinta';
+const linkClass = 'font-medium text-tinta underline decoration-oro underline-offset-4';
+---
+
+<BaseLayout
+  title="Política de reembolsos — Lex Corporativo"
+  description="Condiciones de reembolso y ausencia de cargos automáticos en la licencia anual de Lex Corporativo."
+  canonicalPath="/reembolsos"
+>
+  <section class="bg-tinta text-papel">
+    <div class="contenedor max-w-[50rem] py-14 lg:py-20">
+      <a href="/" class="text-apoyo font-medium text-slate-300 transition-colors hover:text-papel">← Volver al inicio</a>
+      <h1 class="mt-6 font-editorial text-titulo-1 font-semibold">Política de reembolsos</h1>
+      <p class="mt-4 text-entrada text-slate-200">
+        Prueba gratuita antes de comprar, pago anual único sin renovación automática y reglas claras de devolución.
+      </p>
+      <p class="mt-3 text-apoyo text-slate-400">Última actualización: {legal.ultimaActualizacion}</p>
+    </div>
+  </section>
+
+  <div class="contenedor max-w-[50rem] space-y-12 py-16 lg:py-20">
+    <section class="space-y-3">
+      <h2 class={h2Class}>1. Prueba gratuita antes de pagar</h2>
+      <p class="text-cuerpo text-secundario">
+        Lex Corporativo ofrece <strong class="font-semibold text-tinta">{TRIAL_DAYS} días naturales de prueba gratuita</strong>{' '}
+        al instalarlo desde Microsoft Store, sin pedir tarjeta ni datos de pago, para que compruebes en tu computadora la
+        consulta de leyes, la revisión documental y la redacción asistida antes de adquirir una licencia.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class={h2Class}>2. Sin cargos recurrentes</h2>
+      <p class="text-cuerpo text-secundario">
+        La licencia anual se paga una sola vez por 12 meses. <strong class="font-semibold text-tinta">No existen suscripciones de
+        cobro automático</strong>, por lo que nunca tendrás que cancelar una domiciliación para evitar cargos futuros.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class={h2Class}>3. Plazo y casos en que procede el reembolso</h2>
+      <p class="text-cuerpo text-secundario">
+        Dado que la clave de licencia se entrega en el acto y funciona sin conexión a internet, puedes solicitar el reembolso
+        íntegro dentro de los <strong class="font-semibold text-tinta">5 días hábiles siguientes a la fecha de compra</strong> en
+        cualquiera de estos supuestos, sin perjuicio de los derechos que otorga la Ley Federal de Protección al Consumidor:
+      </p>
+      <ul class="mt-3 list-disc space-y-2 pl-5 text-cuerpo text-secundario marker:text-slate-400">
+        <li>
+          <strong class="font-semibold text-tinta">Incompatibilidad técnica comprobable:</strong> el programa presenta un fallo en
+          Windows 10 (22H2) o Windows 11 de 64 bits que impide su uso normal y nuestro equipo de soporte no logra resolverlo en un
+          plazo de 3 días hábiles.
+        </li>
+        <li>
+          <strong class="font-semibold text-tinta">Cargo duplicado o error de cobro:</strong> se procesó más de un pago accidental
+          por la misma orden.
+        </li>
+        <li>
+          <strong class="font-semibold text-tinta">Compra sin uso posterior a la activación:</strong> solicitas la cancelación
+          dentro de los 5 días hábiles comprometiéndote por escrito a desactivar y suprimir la clave emitida en tus equipos.
+        </li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class={h2Class}>4. Cómo solicitarlo y devolución del importe</h2>
+      <p class="text-cuerpo text-secundario">
+        Escribe a <a href={`mailto:${SUPPORT_EMAIL}`} class={linkClass}>{SUPPORT_EMAIL}</a> desde el correo empleado en la compra
+        indicando el folio de la licencia (por ejemplo, <code class="font-mono text-apoyo text-tinta">LC-20261029-…</code>) y el
+        motivo de la solicitud. Respondemos en un máximo de 2 días hábiles.
+      </p>
+      <p class="text-cuerpo text-secundario">
+        Una vez aprobado, el reembolso se ordena a través de Stripe al mismo medio de pago original (el reflejo en tu estado de
+        cuenta tarda habitualmente entre 5 y 10 días hábiles según tu banco) y, si ya se hubiera emitido un CFDI 4.0, se tramita
+        su cancelación fiscal conforme a las disposiciones del SAT.
+      </p>
+    </section>
+  </div>
+</BaseLayout>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import legal from '../data/legal.json';
 import { releaseManifest } from '../lib/manifests';
 import { BYOK_PROVIDER_LABELS } from '../lib/legal-areas';
 import { PRIVACY_EMAIL } from '../lib/contact';
@@ -12,15 +13,15 @@ const byokProviderNames = new Intl.ListFormat('es-MX', { type: 'disjunction' }).
 // (Ley Federal de Protección de Datos Personales en Posesión de los Particulares) y después lo que hace el programa.
 const siteData = [
   'Si nos escribes: tu nombre, tu correo y lo que nos cuentes.',
-  'Si compras una licencia: el nombre del titular de la licencia, tu correo, tu dirección de facturación y, si pides factura, tu RFC y tus datos fiscales.',
+  'Si compras una licencia: el nombre del titular de la licencia, tu correo, tu dirección de facturación y, si pides factura (CFDI 4.0), tu RFC y tus datos fiscales.',
   'Los datos de tu tarjeta o de tu cuenta bancaria los recibe directamente Stripe, que procesa el pago. Nunca llegan a nosotros.',
   'No pedimos datos sensibles ni recibimos tus expedientes o documentos de trabajo.',
 ];
 
 const purposes = [
   'Responder tus mensajes.',
-  'Emitir tu clave de licencia, enviártela por correo y darte soporte.',
-  'Emitir tu factura y cumplir nuestras obligaciones fiscales.',
+  'Emitir tu clave de licencia anual, enviártela por correo y darte soporte.',
+  'Emitir tu factura fiscal (CFDI 4.0) y cumplir nuestras obligaciones fiscales.',
 ];
 
 const processors = [
@@ -42,16 +43,16 @@ const stored = [
 ];
 
 const leaves = [
-  'Si no usas inteligencia artificial ni buscas actualizaciones, no sale nada.',
+  'Si no usas inteligencia artificial ni buscas actualizaciones, el programa no transmite tus documentos.',
   `Al revisar o redactar con inteligencia artificial, el programa envía a ${byokProviderNames}, según la cuenta que conectaste, las instrucciones de la tarea, los artículos de ley relacionados y el texto de tu documento hasta el límite que configures. Antes de enviarlo ves qué partes y cuántos caracteres salen. Nunca envía tus archivos originales ni tu portafolio. Cómo trata esos datos el proveedor depende de tu contrato con él.`,
-  'La búsqueda de actualizaciones viene apagada. Sólo si la activas, o si pulsas «Buscar actualizaciones», el programa consulta si hay una versión nueva.',
+  'Si instalas desde Microsoft Store, Windows gestiona las actualizaciones de la aplicación. En instalaciones independientes, la búsqueda de actualizaciones viene apagada y sólo consulta si hay versión nueva cuando tú lo pides.',
 ];
 
 const eraseSteps = [
   'En el programa, abre Configuración › Datos › Eliminar todos los datos y confirma escribiendo ELIMINAR. Así se borran tu portafolio y lo que estabas redactando.',
   'En Configuración › Inteligencia artificial, elimina la clave de cada proveedor que hayas conectado.',
   'Cierra el programa y desinstálalo desde Configuración de Windows › Aplicaciones › Lex Corporativo.',
-  'Borra la carpeta %APPDATA%\\Lex Corporativo. Si quieres, revoca también la clave en tu cuenta del proveedor de inteligencia artificial.',
+  'Si instalaste el programa de forma independiente, borra también la carpeta %APPDATA%\\Lex Corporativo. Si quieres, revoca la clave en tu cuenta del proveedor de inteligencia artificial.',
 ];
 
 const h2Class = 'font-editorial text-titulo-3 font-semibold text-tinta';
@@ -71,7 +72,7 @@ const listClass = 'mt-3 list-disc space-y-2 pl-5 text-cuerpo text-secundario mar
       <p class="mt-4 text-entrada text-slate-200">
         Qué datos personales recibimos por este sitio y qué hace el programa con la información que guardas en tu computadora.
       </p>
-      <p class="mt-3 text-apoyo text-slate-400">Última actualización: 25 de octubre de 2026</p>
+      <p class="mt-3 text-apoyo text-slate-400">Última actualización: {legal.ultimaActualizacion}</p>
     </div>
   </section>
 
@@ -82,8 +83,11 @@ const listClass = 'mt-3 list-disc space-y-2 pl-5 text-cuerpo text-secundario mar
       <div>
         <h3 class={h3Class}>Quién es responsable</h3>
         <p class="mt-3 text-cuerpo text-secundario">
-          Lex Corporativo es responsable de tus datos personales conforme a la Ley Federal de Protección de Datos Personales
-          en Posesión de los Particulares. Para cualquier asunto de privacidad, escríbenos a
+          <strong class="font-semibold text-tinta">{legal.razonSocial}</strong>, titular de la operación comercial{' '}
+          <strong class="font-semibold text-tinta">{legal.nombreComercial}</strong>, con domicilio para oír y recibir
+          notificaciones en {legal.domicilio}, es responsable del tratamiento de tus datos personales conforme a la Ley Federal de
+          Protección de Datos Personales en Posesión de los Particulares. Para cualquier asunto de privacidad o ejercicio de
+          derechos ARCO, escríbenos a{' '}
           <a href={`mailto:${PRIVACY_EMAIL}`} class="font-medium text-tinta underline decoration-oro underline-offset-4">{PRIVACY_EMAIL}</a>.
         </p>
       </div>
@@ -133,8 +137,9 @@ const listClass = 'mt-3 list-disc space-y-2 pl-5 text-cuerpo text-secundario mar
       <div>
         <h3 class={h3Class}>Tus derechos</h3>
         <p class="mt-3 text-cuerpo text-secundario">
-          Puedes pedirnos ver, corregir o borrar tus datos, oponerte a que los usemos o retirar tu consentimiento. Escríbenos a
-          <a href={`mailto:${PRIVACY_EMAIL}`} class="font-medium text-tinta underline decoration-oro underline-offset-4">{PRIVACY_EMAIL}</a>
+          Puedes pedirnos acceder, rectificar o cancelar tus datos, oponerte a su tratamiento o retirar tu consentimiento.
+          Escríbenos a{' '}
+          <a href={`mailto:${PRIVACY_EMAIL}`} class="font-medium text-tinta underline decoration-oro underline-offset-4">{PRIVACY_EMAIL}</a>{' '}
           desde el correo que nos diste y dinos qué necesitas. Te respondemos en los plazos que fija la ley.
         </p>
       </div>
@@ -148,8 +153,8 @@ const listClass = 'mt-3 list-disc space-y-2 pl-5 text-cuerpo text-secundario mar
     <section aria-labelledby="programa" class="space-y-8 border-t border-slate-200 pt-16">
       <h2 id="programa" class={h2Class}>El programa en tu computadora</h2>
       <p class="text-cuerpo text-secundario">
-        Lex Corporativo guarda tu información en tu computadora, en la carpeta
-        <code class="font-mono text-apoyo text-tinta">%APPDATA%\Lex Corporativo</code>, y no envía datos sobre cómo lo usas.
+        Lex Corporativo guarda tu información en tu computadora, en la carpeta de datos locales de tu usuario de Windows
+        (<code class="font-mono text-apoyo text-tinta">%APPDATA%\Lex Corporativo</code>), y no envía datos sobre cómo lo usas.
       </p>
 
       <div>
@@ -176,8 +181,8 @@ const listClass = 'mt-3 list-disc space-y-2 pl-5 text-cuerpo text-secundario mar
       <div>
         <h3 class={h3Class}>Cómo borrar todo</h3>
         <p class="mt-3 text-cuerpo text-secundario">
-          Desinstalar el programa no borra tus datos, para que una actualización o una reinstalación no se lleve tu portafolio.
-          Para borrarlo todo:
+          Las actualizaciones del programa conservan tu portafolio. Si deseas cambiar de equipo o respaldar tus asuntos antes de
+          desinstalar, exporta una copia de seguridad con contraseña desde Configuración › Datos. Para borrarlo todo:
         </p>
         <ol class="mt-3 list-decimal space-y-2 pl-5 text-cuerpo text-secundario marker:font-semibold marker:text-tinta">
           {eraseSteps.map((step) => <li>{step}</li>)}

@@ -1,11 +1,11 @@
-// Stripe Checkout para la licencia perpetua: sesión de pago, datos de la compra y precio publicado.
+// Stripe Checkout para la licencia anual: sesión de pago único por 12 meses, datos de la compra y precio publicado.
 // Sólo se usa en el servidor; la clave de Stripe nunca llega al navegador.
 import Stripe from 'stripe';
 import type { LicenseOrder } from './license';
 
 export const STRIPE_API_VERSION = '2026-09-30.endive';
 
-/** Más computadoras se cotizan por correo. */
+/** Más licencias se cotizan por correo. */
 export const MAX_LICENSES_PER_ORDER = 10;
 
 /** Campo de Checkout con el nombre que aparecerá en la licencia (Configuración › Licencia de la app). */
@@ -33,7 +33,7 @@ export function checkoutSessionParams({ origin, priceId }: { origin: string; pri
         text: { minimum_length: 2, maximum_length: 120 },
       },
     ],
-    payment_intent_data: { description: 'Licencia perpetua de Lex Corporativo' },
+    payment_intent_data: { description: 'Licencia anual de Lex Corporativo (12 meses)' },
     locale: 'es-419',
     success_url: `${origin}/comprar/gracias?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/#licencia`,
@@ -41,7 +41,7 @@ export function checkoutSessionParams({ origin, priceId }: { origin: string; pri
   };
 }
 
-/** Número de computadoras de la compra; requiere la sesión con `line_items` expandido. */
+/** Número de licencias de la compra; requiere la sesión con `line_items` expandido. */
 export function sessionQuantity(session: Stripe.Checkout.Session): number {
   return (session.line_items?.data ?? []).reduce((total, item) => total + (item.quantity ?? 0), 0);
 }

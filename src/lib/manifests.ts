@@ -6,6 +6,9 @@ export interface ReleaseManifest {
   schemaVersion: number;
   sitePhase: 0 | 1;
   channel: 'pilot' | 'candidate' | 'stable';
+  distribution?: 'microsoft-store' | 'direct';
+  storeId?: string | null;
+  storeUrl?: string | null;
   version: string;
   publishedAt: string;
   sourceSha: string;

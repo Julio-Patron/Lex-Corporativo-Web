@@ -21,7 +21,7 @@ const FORBIDDEN_PATTERNS = [
   { regex: /resultado\s+garantizado/i, reason: 'Prohibido en §6 Voz ("resultado garantizado")' },
 ];
 
-const BINARY_EXTENSIONS = new Set(['.exe', '.msi', '.dmg', '.appimage']);
+const BINARY_EXTENSIONS = new Set(['.exe', '.msi', '.dmg', '.appimage', '.appx', '.msix']);
 
 function walk(dir, fileList = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

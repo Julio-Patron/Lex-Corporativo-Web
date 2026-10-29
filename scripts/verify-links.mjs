@@ -43,6 +43,7 @@ for (const htmlFile of htmlFiles) {
         !url ||
         url.startsWith('http://') ||
         url.startsWith('https://') ||
+        url.startsWith('ms-windows-store:') ||
         url.startsWith('mailto:') ||
         url.startsWith('tel:') ||
         url.startsWith('data:')

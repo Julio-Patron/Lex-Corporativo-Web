@@ -3,7 +3,14 @@ import { licenseEmailContent, sendLicenseEmail, type LicenseEmail } from './emai
 import type { IssuedLicense } from './license';
 
 const license = (id: string): IssuedLicense => ({
-  claims: { v: 1, id, holder: 'Pérez & <Asociados>', plan: 'Perpetua', issuedAt: '2026-10-25T00:00:00.000Z', expiresAt: null },
+  claims: {
+    v: 1,
+    id,
+    holder: 'Pérez & <Asociados>',
+    plan: 'Anual',
+    issuedAt: '2026-10-25T00:00:00.000Z',
+    expiresAt: '2027-10-25T00:00:00.000Z',
+  },
   key: `LEX1.datos-${id}.firma`,
 });
 
@@ -16,7 +23,7 @@ const email: LicenseEmail = {
 };
 
 describe('correo de licencia', () => {
-  it('incluye cada clave, su folio y cómo activarla', () => {
+  it('incluye cada clave anual, su folio, su vigencia y cómo activarla', () => {
     const { subject, text, html } = licenseEmailContent(email);
     expect(subject).toBe('Tus claves de licencia de Lex Corporativo');
     for (const item of email.licenses) {
@@ -24,6 +31,7 @@ describe('correo de licencia', () => {
       expect(html).toContain(item.key);
       expect(text).toContain(item.claims.id);
     }
+    expect(text).toContain('2027');
     expect(text).toContain('Configuración › Licencia');
     expect(text).toContain(email.downloadUrl);
     expect(html).toContain('Pérez &amp; &lt;Asociados&gt;');

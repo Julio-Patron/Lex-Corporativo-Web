@@ -1,0 +1,119 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import legal from '../data/legal.json';
+import { DEVICES_PER_LICENSE, LICENSE_DURATION_DAYS, TRIAL_DAYS } from '../lib/commerce';
+import { CONTACT_EMAIL, SUPPORT_EMAIL } from '../lib/contact';
+import { releaseManifest } from '../lib/manifests';
+import { BYOK_PROVIDER_LABELS } from '../lib/legal-areas';
+
+const byokProviderNames = new Intl.ListFormat('es-MX', { type: 'disjunction' }).format(
+  releaseManifest.byokProviders.map((key) => BYOK_PROVIDER_LABELS[key].name)
+);
+
+const h2Class = 'font-editorial text-titulo-3 font-semibold text-tinta';
+const linkClass = 'font-medium text-tinta underline decoration-oro underline-offset-4';
+---
+
+<BaseLayout
+  title="Términos y condiciones — Lex Corporativo"
+  description="Términos y condiciones de uso y licenciamiento anual de Lex Corporativo para Windows en México."
+  canonicalPath="/terminos"
+>
+  <section class="bg-tinta text-papel">
+    <div class="contenedor max-w-[50rem] py-14 lg:py-20">
+      <a href="/" class="text-apoyo font-medium text-slate-300 transition-colors hover:text-papel">← Volver al inicio</a>
+      <h1 class="mt-6 font-editorial text-titulo-1 font-semibold">Términos y condiciones</h1>
+      <p class="mt-4 text-entrada text-slate-200">
+        Condiciones aplicables a la descarga, prueba gratuita y licencia anual de Lex Corporativo para Windows.
+      </p>
+      <p class="mt-3 text-apoyo text-slate-400">Última actualización: {legal.ultimaActualizacion}</p>
+    </div>
+  </section>
+
+  <div class="contenedor max-w-[50rem] space-y-12 py-16 lg:py-20">
+    <section class="space-y-3">
+      <h2 class={h2Class}>1. Identidad del proveedor</h2>
+      <p class="text-cuerpo text-secundario">
+        Lex Corporativo es operado y comercializado en México por{' '}
+        <strong class="font-semibold text-tinta">{legal.razonSocial}</strong> (RFC{' '}
+        <span class="font-mono text-apoyo text-tinta">{legal.rfc}</span>), con domicilio en {legal.domicilio} y correo de
+        atención <a href={`mailto:${CONTACT_EMAIL}`} class={linkClass}>{CONTACT_EMAIL}</a>.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class={h2Class}>2. Alcance profesional</h2>
+      <p class="text-cuerpo text-secundario">
+        Lex Corporativo es una herramienta informática de apoyo para consultar normas federales mexicanas, revisar documentos y
+        preparar borradores. <strong class="font-semibold text-tinta">No constituye asesoría jurídica, fiscal ni aduanera</strong>,
+        ni sustituye el criterio de un profesional del derecho. Quien utiliza el programa es responsable de verificar la vigencia
+        aplicable y validar cualquier contrato, escrito u observación antes de firmarlo o presentarlo ante terceros o autoridades.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class={h2Class}>3. Distribución y prueba gratuita</h2>
+      <p class="text-cuerpo text-secundario">
+        La aplicación para Windows se distribuye a través de Microsoft Store e incluye un periodo de prueba gratuita de{' '}
+        <strong class="font-semibold text-tinta">{TRIAL_DAYS} días naturales</strong> desde su primera apertura en el equipo, sin
+        solicitar tarjeta bancaria ni registro previo.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class={h2Class}>4. Licencia anual y pago único</h2>
+      <p class="text-cuerpo text-secundario">
+        Al adquirir una licencia recibes una clave criptográfica personal, no exclusiva e intransferible con vigencia de{' '}
+        <strong class="font-semibold text-tinta">{LICENSE_DURATION_DAYS} días naturales (12 meses)</strong> contados a partir de
+        la compra, válida para activar el programa en hasta{' '}
+        <strong class="font-semibold text-tinta">{DEVICES_PER_LICENSE} equipos personales con Windows</strong> de un mismo
+        usuario titular, incluyendo las actualizaciones del programa y de las leyes publicadas durante ese año.
+      </p>
+      <p class="text-cuerpo text-secundario">
+        El importe publicado en el momento de la compra incluye el Impuesto al Valor Agregado (IVA) en pesos mexicanos y se cubre
+        en un <strong class="font-semibold text-tinta">pago único a través de Stripe, sin cargos automáticos de renovación</strong>.
+        Al concluir los 12 meses, si decides no adquirir un nuevo periodo anual, las funciones de Auditar y Generar solicitan una
+        licencia vigente, mientras que el Buscador, las Leyes, la exportación de tu Portafolio y tus copias de seguridad siguen
+        disponibles en tu computadora.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class={h2Class}>5. Facturación fiscal (CFDI 4.0)</h2>
+      <p class="text-cuerpo text-secundario">
+        Puedes capturar tu RFC y datos fiscales durante el pago o solicitar tu Comprobante Fiscal Digital por Internet (CFDI 4.0)
+        dentro del mes calendario de la compra escribiendo a{' '}
+        <a href={`mailto:${SUPPORT_EMAIL}`} class={linkClass}>{SUPPORT_EMAIL}</a> con tu folio de licencia y constancia de
+        situación fiscal actualizada.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class={h2Class}>6. Inteligencia artificial opcional</h2>
+      <p class="text-cuerpo text-secundario">
+        El programa funciona sin inteligencia artificial. Si decides conectar tu propia cuenta de {byokProviderNames}, los cargos
+        por consumo, límites de servicio y condiciones de privacidad del texto enviado se rigen directamente por tu contrato con
+        ese proveedor externo y son independientes del precio de la licencia de Lex Corporativo.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class={h2Class}>7. Propiedad intelectual y uso permitido</h2>
+      <p class="text-cuerpo text-secundario">
+        El código, diseño, modelos e interfaz de Lex Corporativo son propiedad de su titular. Queda prohibida la reventa, cesión
+        pública, ingeniería inversa no permitida por ley o compartición masiva de claves de licencia. Tus asuntos, documentos y
+        borradores te pertenecen íntegramente. Consulta nuestra <a href="/reembolsos" class={linkClass}>política de reembolsos</a>{' '}
+        y nuestro <a href="/privacidad" class={linkClass}>aviso de privacidad</a>.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class={h2Class}>8. Legislación aplicable y jurisdicción</h2>
+      <p class="text-cuerpo text-secundario">
+        Estos términos se rigen por las leyes federales de los Estados Unidos Mexicanos. Para cualquier controversia, las partes
+        se someten a los tribunales competentes en {legal.jurisdiccion}, dejando a salvo las atribuciones de la Procuraduría
+        Federal del Consumidor (PROFECO).
+      </p>
+    </section>
+  </div>
+</BaseLayout>

@@ -24,14 +24,20 @@ function verifyLikeApp(key: string) {
 }
 
 describe('licencias', () => {
-  it('emite una clave por computadora que la app acepta', () => {
+  it('emite claves anuales (365 días) que la app acepta', () => {
     const licenses = issueLicenses(order, privateKey);
     expect(licenses).toHaveLength(2);
     for (const license of licenses) {
       const claims = verifyLikeApp(license.key);
       expect(claims).toEqual(license.claims);
-      expect(claims).toMatchObject({ v: 1, holder: 'Despacho Pérez, S.C.', email: 'contacto@ejemplo.mx', plan: 'Perpetua', expiresAt: null });
-      expect(claims.issuedAt).toBe('2026-10-25T18:30:00.000Z');
+      expect(claims).toMatchObject({
+        v: 1,
+        holder: 'Despacho Pérez, S.C.',
+        email: 'contacto@ejemplo.mx',
+        plan: 'Anual',
+        issuedAt: '2026-10-25T18:30:00.000Z',
+        expiresAt: '2027-10-25T18:30:00.000Z',
+      });
       expect(claims.id).toMatch(/^LC-20261025-[0-9A-F]{8}$/);
       expect(claims.id.length).toBeLessThanOrEqual(64);
     }

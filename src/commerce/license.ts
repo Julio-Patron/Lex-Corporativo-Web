@@ -6,7 +6,9 @@
 import crypto from 'node:crypto';
 
 export const LICENSE_PREFIX = 'LEX1';
-export const LICENSE_PLAN = 'Perpetua';
+export const LICENSE_PLAN = 'Anual';
+export const LICENSE_DURATION_DAYS = 365;
+const DAY_SECONDS = 24 * 60 * 60;
 
 /** Llave pública que lleva la app (LICENSE_PUBLIC_KEY_SPKI). Una clave firmada con otra llave no se activa. */
 export const APP_LICENSE_PUBLIC_KEY_SPKI = 'MCowBQYDK2VwAyEAprEwYKykEswMnNIZLdynBFDhShd5YDbeMfQ4SaCE954=';
@@ -60,6 +62,7 @@ const clean = (value: string, max: number) => value.replace(/\s+/g, ' ').trim().
 
 export function licenseClaims(order: LicenseOrder, index: number): LicenseClaims {
   const issuedAt = new Date(order.createdAt * 1000).toISOString();
+  const expiresAt = new Date((order.createdAt + LICENSE_DURATION_DAYS * DAY_SECONDS) * 1000).toISOString();
   const suffix = crypto.createHash('sha256').update(`${order.sessionId}:${index}`).digest('hex').slice(0, 8).toUpperCase();
   const email = order.email ? clean(order.email, 200) : '';
   // El orden de las propiedades forma parte de la firma: es el mismo que usa license-issue.mjs.
@@ -70,11 +73,11 @@ export function licenseClaims(order: LicenseOrder, index: number): LicenseClaims
     ...(email ? { email } : {}),
     plan: LICENSE_PLAN,
     issuedAt,
-    expiresAt: null,
+    expiresAt,
   };
 }
 
-/** Una clave por computadora comprada. */
+/** Una clave anual por licencia comprada. */
 export function issueLicenses(order: LicenseOrder, privateKey: crypto.KeyObject): IssuedLicense[] {
   if (!Number.isInteger(order.quantity) || order.quantity < 1) throw new Error('La compra no tiene licencias.');
   if (!clean(order.holder, 120)) throw new Error('La compra no tiene titular.');
