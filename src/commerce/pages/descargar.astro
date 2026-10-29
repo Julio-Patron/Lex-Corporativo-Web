@@ -4,13 +4,15 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import { releaseManifest, formatMegabytes } from '../../lib/manifests';
-import { MS_STORE_ID, MS_STORE_URL, TRIAL_DAYS } from '../../lib/commerce';
+import { MS_STORE_ID, MS_STORE_PFN, MS_STORE_URL, TRIAL_DAYS } from '../../lib/commerce';
 import { CONTACT_EMAIL } from '../../lib/contact';
 
 const { installer, requirements } = releaseManifest;
 const isMicrosoftStore = (releaseManifest.distribution ?? 'microsoft-store') === 'microsoft-store' && !installer.url;
 const storeUrl = (releaseManifest.storeUrl ?? MS_STORE_URL).trim();
 const storeId = releaseManifest.storeId ?? MS_STORE_ID;
+// Mientras Microsoft certifica el paquete no hay descarga; la licencia sí puede comprarse y se activa al instalar.
+const certifying = isMicrosoftStore && releaseManifest.storeStatus === 'certifying';
 
 const publishedAt = new Intl.DateTimeFormat('es-MX', { dateStyle: 'long', timeZone: 'UTC' }).format(
   new Date(releaseManifest.publishedAt)
@@ -25,6 +27,7 @@ const details = isMicrosoftStore
       { label: 'Sistema', value: `${requirements.os.replace(' / ', ' o ')}, ${requirements.arch}` },
       { label: 'Canal', value: 'Microsoft Store (firmado y actualizado por Microsoft)' },
       { label: 'Identificador en Store', value: storeId },
+      { label: 'Paquete', value: MS_STORE_PFN },
     ]
   : [
       { label: 'Versión', value: releaseManifest.version },
@@ -43,7 +46,7 @@ const h2Class = 'font-editorial text-titulo-3 font-semibold text-tinta';
 
 <BaseLayout
   title="Descargar Lex Corporativo para Windows"
-  description={`Obtén Lex Corporativo para Windows desde Microsoft Store, con ${TRIAL_DAYS} días de prueba gratuita y firma digital de Microsoft.`}
+  description={`Lex Corporativo para Windows se distribuye en Microsoft Store, con ${TRIAL_DAYS} días de prueba gratuita y firma digital de Microsoft.`}
   canonicalPath="/descargar"
 >
   <section class="bg-tinta text-papel">
@@ -54,7 +57,11 @@ const h2Class = 'font-editorial text-titulo-3 font-semibold text-tinta';
         Portafolio siguen disponibles.
       </p>
       {
-        isMicrosoftStore && storeUrl ? (
+        certifying ? (
+          <p class="mt-10 inline-flex rounded-lg bg-white/10 px-6 py-3.5 text-apoyo font-semibold text-slate-300">
+            Disponible en Microsoft Store al publicarse la versión {releaseManifest.version}
+          </p>
+        ) : isMicrosoftStore && storeUrl ? (
           <a
             href={storeUrl}
             target="_blank"
@@ -79,9 +86,11 @@ const h2Class = 'font-editorial text-titulo-3 font-semibold text-tinta';
       }
       <p class="mt-4 text-apoyo text-slate-400">
         {
-          isMicrosoftStore
-            ? 'Firmado y actualizado automáticamente por Microsoft Store en Windows 10 y Windows 11, sin permisos de administrador.'
-            : 'Se instala para tu usuario de Windows, sin permisos de administrador.'
+          certifying
+            ? 'Microsoft está certificando el paquete. Mientras tanto puedes comprar tu licencia; la activarás al instalar.'
+            : isMicrosoftStore
+              ? 'Firmado y actualizado automáticamente por Microsoft Store en Windows 10 y Windows 11, sin permisos de administrador.'
+              : 'Se instala para tu usuario de Windows, sin permisos de administrador.'
         }
       </p>
     </div>

@@ -25,6 +25,10 @@ export const REGULAR_PRICE_MXN = 4900;
 export const MS_STORE_ID = '9N0W0XBGQ37L';
 export const MS_STORE_URL = `https://apps.microsoft.com/detail/${MS_STORE_ID}`;
 
+/** Nombre de familia del paquete en Windows y carpeta donde el paquete guarda los datos del usuario. */
+export const MS_STORE_PFN = 'Julio-Patrn.LexCorporativo_3xysbhv0k8yfa';
+export const APP_DATA_DIR = `%LOCALAPPDATA%\\Packages\\${MS_STORE_PFN}\\LocalCache\\Roaming\\Lex Corporativo`;
+
 export function formatPesos(amount: number): string {
   return new Intl.NumberFormat('es-MX', {
     style: 'currency',

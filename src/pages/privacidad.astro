@@ -4,6 +4,7 @@ import legal from '../data/legal.json';
 import { releaseManifest } from '../lib/manifests';
 import { BYOK_PROVIDER_LABELS } from '../lib/legal-areas';
 import { CONTACT_EMAIL } from '../lib/contact';
+import { APP_DATA_DIR } from '../lib/commerce';
 
 const byokProviderNames = new Intl.ListFormat('es-MX', { type: 'disjunction' }).format(
   releaseManifest.byokProviders.map((key) => BYOK_PROVIDER_LABELS[key].name)
@@ -45,14 +46,14 @@ const stored = [
 const leaves = [
   'Si no usas inteligencia artificial ni buscas actualizaciones, el programa no transmite tus documentos.',
   `Al revisar o redactar con inteligencia artificial, el programa envía a ${byokProviderNames}, según la cuenta que conectaste, las instrucciones de la tarea, los artículos de ley relacionados y el texto de tu documento hasta el límite que configures. Antes de enviarlo ves qué partes y cuántos caracteres salen. Nunca envía tus archivos originales ni tu portafolio. Cómo trata esos datos el proveedor depende de tu contrato con él.`,
-  'Si instalas desde Microsoft Store, Windows gestiona las actualizaciones de la aplicación. En instalaciones independientes, la búsqueda de actualizaciones viene apagada y sólo consulta si hay versión nueva cuando tú lo pides.',
+  'Las actualizaciones del programa las instala Microsoft Store; el programa no busca versiones nuevas por su cuenta.',
 ];
 
 const eraseSteps = [
   'En el programa, abre Configuración › Datos › Eliminar todos los datos y confirma escribiendo ELIMINAR. Así se borran tu portafolio y lo que estabas redactando.',
   'En Configuración › Inteligencia artificial, elimina la clave de cada proveedor que hayas conectado.',
   'Cierra el programa y desinstálalo desde Configuración de Windows › Aplicaciones › Lex Corporativo.',
-  'Si instalaste el programa de forma independiente, borra también la carpeta %APPDATA%\\Lex Corporativo. Si quieres, revoca la clave en tu cuenta del proveedor de inteligencia artificial.',
+  `Si quieres borrar también los restos del paquete, elimina la carpeta ${APP_DATA_DIR}. Si lo deseas, revoca la clave en tu cuenta del proveedor de inteligencia artificial.`,
 ];
 
 const h2Class = 'font-editorial text-titulo-3 font-semibold text-tinta';
@@ -153,8 +154,9 @@ const listClass = 'mt-3 list-disc space-y-2 pl-5 text-cuerpo text-secundario mar
     <section aria-labelledby="programa" class="space-y-8 border-t border-slate-200 pt-16">
       <h2 id="programa" class={h2Class}>El programa en tu computadora</h2>
       <p class="text-cuerpo text-secundario">
-        Lex Corporativo guarda tu información en tu computadora, en la carpeta de datos locales de tu usuario de Windows
-        (<code class="font-mono text-apoyo text-tinta">%APPDATA%\Lex Corporativo</code>), y no envía datos sobre cómo lo usas.
+        Lex Corporativo guarda tu información en tu computadora, en la carpeta del paquete de Microsoft Store de tu usuario
+        de Windows (<code class="break-all font-mono text-apoyo text-tinta">{APP_DATA_DIR}</code>), y no envía datos sobre cómo
+        lo usas.
       </p>
 
       <div>
