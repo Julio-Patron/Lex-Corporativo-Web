@@ -9,6 +9,8 @@ export interface ReleaseManifest {
   distribution?: 'microsoft-store' | 'direct';
   storeId?: string | null;
   storeUrl?: string | null;
+  /** Estado de la app en Microsoft Store: gobierna la descarga y el lanzamiento. */
+  storeStatus: 'certifying' | 'published';
   version: string;
   publishedAt: string;
   sourceSha: string;
@@ -36,7 +38,6 @@ export interface ReleaseManifest {
     manifestSha256: string;
   };
   byokProviders: ByokProvider[];
-  releaseNotesUrl: string;
   supportStatus: string;
 }
 
