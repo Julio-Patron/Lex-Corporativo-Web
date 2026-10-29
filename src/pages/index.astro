@@ -15,13 +15,14 @@ import {
   REGULAR_PRICE_MXN,
   TRIAL_DAYS,
 } from '../lib/commerce';
-import { stripeConfigIfPresent } from '../commerce/server';
+import { stripeConfigForBuild } from '../commerce/server';
 import { MAX_LICENSES_PER_ORDER, verifyLicensePrice } from '../commerce/stripe';
 
 // Con la venta activa, el sitio muestra LAUNCH_PRICE_MXN y, si la build tiene las llaves de Stripe (Vercel), comprueba
-// que el precio real cobra lo mismo; si difiere, la build falla. Sin llaves (CI) sólo avisa.
+// que el precio real cobra lo mismo; si difiere, la build falla. Sin ninguna llave fuera de producción (CI) sólo avisa;
+// en Vercel Producción, o con una sola llave, la build se detiene.
 if (commerceEnabled) {
-  const config = stripeConfigIfPresent();
+  const config = stripeConfigForBuild();
   if (config) await verifyLicensePrice(config.stripe, config.priceId, LAUNCH_PRICE_MXN);
   else console.warn('[venta] Sin llaves de Stripe en esta build: no se verificó el precio publicado.');
 }

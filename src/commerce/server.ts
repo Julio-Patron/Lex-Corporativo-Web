@@ -10,10 +10,10 @@ import {
 } from 'astro:env/server';
 import { commerceMode } from '../lib/commerce';
 import { CONTACT_EMAIL } from '../lib/contact';
-import { sendLicenseEmail } from './email';
+import { licenseEmailFrom, sendLicenseEmail } from './email';
 import type { FulfillmentDeps } from './fulfillment';
 import { matchesAppPublicKey, readSigningKey } from './license';
-import { createStripe } from './stripe';
+import { buildPriceCheck, createStripe } from './stripe';
 
 export function logCommerce(message: string, data: Record<string, unknown> = {}) {
   console.log(JSON.stringify({ venta: message, ...data }));
@@ -37,9 +37,15 @@ export function stripeConfig() {
   return { stripe: createStripe(env.STRIPE_SECRET_KEY), priceId: env.STRIPE_PRICE_LICENCIA };
 }
 
-/** Igual que stripeConfig, pero devuelve null si faltan las llaves (la build de CI compila sin ellas). */
-export function stripeConfigIfPresent(): ReturnType<typeof stripeConfig> | null {
-  return STRIPE_SECRET_KEY && STRIPE_PRICE_LICENCIA ? stripeConfig() : null;
+/**
+ * Llaves para verificar el precio al compilar: null sólo cuando no hay ninguna fuera de producción (CI). Una sola
+ * llave, o ninguna en Vercel Producción, detiene la build (buildPriceCheck).
+ */
+export function stripeConfigForBuild(): ReturnType<typeof stripeConfig> | null {
+  const production = process.env.VERCEL_ENV === 'production';
+  return buildPriceCheck({ secretKey: STRIPE_SECRET_KEY, priceId: STRIPE_PRICE_LICENCIA, production }) === 'verify'
+    ? stripeConfig()
+    : null;
 }
 
 export function webhookSecret(): string {
@@ -59,7 +65,7 @@ export function fulfillmentDeps(origin: string): FulfillmentDeps {
     sendEmail: (email, idempotencyKey) =>
       sendLicenseEmail(email, {
         apiKey: env.RESEND_API_KEY,
-        from: LICENSE_EMAIL_FROM ?? 'Lex Corporativo <licencias@lexcorporativo.com.mx>',
+        from: licenseEmailFrom(LICENSE_EMAIL_FROM),
         idempotencyKey,
       }),
     downloadUrl: `${origin}/descargar`,

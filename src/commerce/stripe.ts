@@ -83,4 +83,25 @@ export async function verifyLicensePrice(stripe: Stripe, priceId: string, expect
   if (problems.length > 0) throw new Error(`El precio ${priceId} de Stripe ${problems.join(', ')}.`);
 }
 
+/**
+ * Decide si la build verifica el precio contra Stripe. Con las dos llaves, siempre. Sin ninguna, sólo fuera de
+ * producción (CI): en Vercel Producción la venta no puede salir sin llaves. Una sola llave es una configuración rota.
+ */
+export function buildPriceCheck({
+  secretKey,
+  priceId,
+  production,
+}: {
+  secretKey: string | undefined;
+  priceId: string | undefined;
+  production: boolean;
+}): 'verify' | 'skip' {
+  if (secretKey && priceId) return 'verify';
+  if (!secretKey && !priceId) {
+    if (production) throw new Error('La build de producción con la venta activa exige STRIPE_SECRET_KEY y STRIPE_PRICE_LICENCIA.');
+    return 'skip';
+  }
+  throw new Error(`Falta ${secretKey ? 'STRIPE_PRICE_LICENCIA' : 'STRIPE_SECRET_KEY'}: la venta necesita las dos llaves de Stripe.`);
+}
+
 const formatMxn = (amount: number) => `${new Intl.NumberFormat('en-US').format(amount)} MXN`;

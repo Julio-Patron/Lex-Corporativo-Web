@@ -21,6 +21,13 @@ function formatExpiration(iso: string | null): string {
   return `vigente hasta el ${formatted}`;
 }
 
+export const DEFAULT_LICENSE_EMAIL_FROM = 'Lex Corporativo <licencias@lexcorporativo.com.mx>';
+
+/** Remitente configurado (LICENSE_EMAIL_FROM) o el de omisión si falta o está vacío. */
+export function licenseEmailFrom(configured: string | undefined): string {
+  return configured?.trim() || DEFAULT_LICENSE_EMAIL_FROM;
+}
+
 export function licenseEmailContent({ holder, licenses, downloadUrl, supportEmail }: Omit<LicenseEmail, 'to'>) {
   const plural = licenses.length > 1;
   const subject = plural ? 'Tus claves de licencia de Lex Corporativo' : 'Tu clave de licencia de Lex Corporativo';

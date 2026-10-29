@@ -45,8 +45,8 @@ La entrega es idempotente: las claves se derivan determinísticamente de la sesi
 
 Cuando Microsoft publique la app y `https://apps.microsoft.com/detail/9N0W0XBGQ37L` abra al público:
 
-1. En `src/data/release-manifest.json`: `storeStatus: "published"`, `sitePhase: 1`, `channel: "stable"`. `npm run check`, commit y despliegue a `main`.
-2. Comprobar en Vercel (Producción) que existen `STRIPE_SECRET_KEY`, `STRIPE_PRICE_LICENCIA`, `STRIPE_WEBHOOK_SECRET`, `LICENSE_SIGNING_KEY`, `RESEND_API_KEY` y `LICENSE_EMAIL_FROM`; la build falla si el precio de Stripe no coincide con `LAUNCH_PRICE_MXN`.
+1. Comprobar en Vercel (Producción) que existen `STRIPE_SECRET_KEY`, `STRIPE_PRICE_LICENCIA`, `STRIPE_WEBHOOK_SECRET`, `LICENSE_SIGNING_KEY`, `RESEND_API_KEY` y `LICENSE_EMAIL_FROM`. La build de producción se detiene si faltan las llaves de Stripe o si el precio no coincide con `LAUNCH_PRICE_MXN`.
+2. En `src/data/release-manifest.json`: `storeStatus: "published"`, `sitePhase: 1`, `channel: "stable"`. `npm run check`, commit y despliegue a `main`.
 3. Comprar una licencia con tarjeta propia, activarla en la app, verificar el correo y que el webhook responde 200 en Stripe, y reembolsar desde Stripe.
 4. Vigilar la primera semana los registros `venta` en Vercel.
 

@@ -1,6 +1,6 @@
 import type Stripe from 'stripe';
 import { describe, expect, it, vi } from 'vitest';
-import { checkoutSessionParams, isPaid, MAX_LICENSES_PER_ORDER, orderFromSession, verifyLicensePrice } from './stripe';
+import { buildPriceCheck, checkoutSessionParams, isPaid, MAX_LICENSES_PER_ORDER, orderFromSession, verifyLicensePrice } from './stripe';
 
 const session = (overrides: Partial<Stripe.Checkout.Session> = {}) =>
   ({
@@ -65,5 +65,21 @@ describe('verificación del precio publicado', () => {
     for (const bad of [{ active: false }, { type: 'recurring' }, { currency: 'usd' }, { tax_behavior: 'exclusive' }] as Partial<Stripe.Price>[]) {
       await expect(verifyLicensePrice(stripeWith(price(bad)), 'price_1', 1490)).rejects.toThrow();
     }
+  });
+});
+
+describe('llaves de Stripe en la build', () => {
+  const keys = { secretKey: 'rk_live_x', priceId: 'price_x' };
+
+  it('con las dos llaves verifica el precio; sin ninguna fuera de producción (CI) lo omite', () => {
+    expect(buildPriceCheck({ ...keys, production: false })).toBe('verify');
+    expect(buildPriceCheck({ ...keys, production: true })).toBe('verify');
+    expect(buildPriceCheck({ secretKey: undefined, priceId: undefined, production: false })).toBe('skip');
+  });
+
+  it('falla si sólo hay una llave o si en producción no hay ninguna', () => {
+    expect(() => buildPriceCheck({ secretKey: 'rk_live_x', priceId: undefined, production: false })).toThrow(/STRIPE_PRICE_LICENCIA/);
+    expect(() => buildPriceCheck({ secretKey: undefined, priceId: 'price_x', production: false })).toThrow(/STRIPE_SECRET_KEY/);
+    expect(() => buildPriceCheck({ secretKey: undefined, priceId: undefined, production: true })).toThrow(/producción/);
   });
 });

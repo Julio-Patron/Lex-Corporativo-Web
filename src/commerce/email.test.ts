@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { licenseEmailContent, sendLicenseEmail, type LicenseEmail } from './email';
+import { licenseEmailContent, licenseEmailFrom, sendLicenseEmail, type LicenseEmail } from './email';
 import type { IssuedLicense } from './license';
 
 const license = (id: string): IssuedLicense => ({
@@ -50,5 +50,14 @@ describe('correo de licencia', () => {
     await expect(
       sendLicenseEmail(email, { apiKey: 're_test', from: 'x@lexcorporativo.com.mx', idempotencyKey: 'licencia-cs_1', fetchImpl })
     ).rejects.toThrow(/422/);
+  });
+});
+
+describe('remitente del correo de licencias', () => {
+  it('usa el remitente por omisión cuando la variable falta o está vacía', () => {
+    expect(licenseEmailFrom(undefined)).toBe('Lex Corporativo <licencias@lexcorporativo.com.mx>');
+    expect(licenseEmailFrom('')).toBe('Lex Corporativo <licencias@lexcorporativo.com.mx>');
+    expect(licenseEmailFrom('  ')).toBe('Lex Corporativo <licencias@lexcorporativo.com.mx>');
+    expect(licenseEmailFrom('Lex <l@ejemplo.mx>')).toBe('Lex <l@ejemplo.mx>');
   });
 });
