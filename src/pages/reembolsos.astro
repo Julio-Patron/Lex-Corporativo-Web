@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import legal from '../data/legal.json';
 import { TRIAL_DAYS } from '../lib/commerce';
-import { SUPPORT_EMAIL } from '../lib/contact';
+import { CONTACT_EMAIL } from '../lib/contact';
 
 const h2Class = 'font-editorial text-titulo-3 font-semibold text-tinta';
 const linkClass = 'font-medium text-tinta underline decoration-oro underline-offset-4';
@@ -69,7 +69,7 @@ const linkClass = 'font-medium text-tinta underline decoration-oro underline-off
     <section class="space-y-3">
       <h2 class={h2Class}>4. Cómo solicitarlo y devolución del importe</h2>
       <p class="text-cuerpo text-secundario">
-        Escribe a <a href={`mailto:${SUPPORT_EMAIL}`} class={linkClass}>{SUPPORT_EMAIL}</a> desde el correo empleado en la compra
+        Escribe a <a href={`mailto:${CONTACT_EMAIL}`} class={linkClass}>{CONTACT_EMAIL}</a> desde el correo empleado en la compra
         indicando el folio de la licencia (por ejemplo, <code class="font-mono text-apoyo text-tinta">LC-20261029-…</code>) y el
         motivo de la solicitud. Respondemos en un máximo de 2 días hábiles.
       </p>

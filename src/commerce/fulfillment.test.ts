@@ -29,7 +29,7 @@ function deps(session: Partial<Stripe.Checkout.Session>) {
     signingKey: privateKey,
     sendEmail: vi.fn().mockResolvedValue(undefined),
     downloadUrl: 'https://lexcorporativo.com.mx/descargar',
-    supportEmail: 'soporte@lexcorporativo.com.mx',
+    supportEmail: 'admin@lexcorporativo.com.mx',
   };
   return { value, stripe };
 }

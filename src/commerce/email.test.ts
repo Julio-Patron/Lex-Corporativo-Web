@@ -19,7 +19,7 @@ const email: LicenseEmail = {
   holder: 'Pérez & <Asociados>',
   licenses: [license('LC-20261025-AAAA0001'), license('LC-20261025-AAAA0002')],
   downloadUrl: 'https://lexcorporativo.com.mx/descargar',
-  supportEmail: 'soporte@lexcorporativo.com.mx',
+  supportEmail: 'admin@lexcorporativo.com.mx',
 };
 
 describe('correo de licencia', () => {
@@ -44,7 +44,7 @@ describe('correo de licencia', () => {
     const [url, init] = fetchImpl.mock.calls[0];
     expect(url).toBe('https://api.resend.com/emails');
     expect(init.headers).toMatchObject({ Authorization: 'Bearer re_test', 'Idempotency-Key': 'licencia-cs_1' });
-    expect(JSON.parse(init.body)).toMatchObject({ to: ['contacto@ejemplo.mx'], reply_to: 'soporte@lexcorporativo.com.mx' });
+    expect(JSON.parse(init.body)).toMatchObject({ to: ['contacto@ejemplo.mx'], reply_to: 'admin@lexcorporativo.com.mx' });
 
     fetchImpl.mockResolvedValue(new Response('{}', { status: 422 }));
     await expect(

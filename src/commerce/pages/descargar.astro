@@ -5,7 +5,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import { releaseManifest, formatMegabytes } from '../../lib/manifests';
 import { MS_STORE_ID, MS_STORE_URL, TRIAL_DAYS } from '../../lib/commerce';
-import { SUPPORT_EMAIL } from '../../lib/contact';
+import { CONTACT_EMAIL } from '../../lib/contact';
 
 const { installer, requirements } = releaseManifest;
 const isMicrosoftStore = (releaseManifest.distribution ?? 'microsoft-store') === 'microsoft-store' && !installer.url;
@@ -153,7 +153,7 @@ const h2Class = 'font-editorial text-titulo-3 font-semibold text-tinta';
 
     <p class="flex items-start gap-2 text-apoyo text-secundario">
       <Icon name="mail" class="mt-[0.2em] h-4 w-4 shrink-0" />
-      <span>¿Perdiste tu clave o necesitas ayuda? Escribe a <a href={`mailto:${SUPPORT_EMAIL}`} class={linkClass}>{SUPPORT_EMAIL}</a>.</span>
+      <span>¿Perdiste tu clave o necesitas ayuda? Escribe a <a href={`mailto:${CONTACT_EMAIL}`} class={linkClass}>{CONTACT_EMAIL}</a>.</span>
     </p>
   </div>
 </BaseLayout>

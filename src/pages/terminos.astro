@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import legal from '../data/legal.json';
 import { DEVICES_PER_LICENSE, LICENSE_DURATION_DAYS, TRIAL_DAYS } from '../lib/commerce';
-import { CONTACT_EMAIL, SUPPORT_EMAIL } from '../lib/contact';
+import { CONTACT_EMAIL } from '../lib/contact';
 import { releaseManifest } from '../lib/manifests';
 import { BYOK_PROVIDER_LABELS } from '../lib/legal-areas';
 
@@ -83,7 +83,7 @@ const linkClass = 'font-medium text-tinta underline decoration-oro underline-off
       <p class="text-cuerpo text-secundario">
         Puedes capturar tu RFC y datos fiscales durante el pago o solicitar tu Comprobante Fiscal Digital por Internet (CFDI 4.0)
         dentro del mes calendario de la compra escribiendo a{' '}
-        <a href={`mailto:${SUPPORT_EMAIL}`} class={linkClass}>{SUPPORT_EMAIL}</a> con tu folio de licencia y constancia de
+        <a href={`mailto:${CONTACT_EMAIL}`} class={linkClass}>{CONTACT_EMAIL}</a> con tu folio de licencia y constancia de
         situación fiscal actualizada.
       </p>
     </section>

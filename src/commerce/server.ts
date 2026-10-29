@@ -9,7 +9,7 @@ import {
   STRIPE_WEBHOOK_SECRET,
 } from 'astro:env/server';
 import { commerceMode } from '../lib/commerce';
-import { SUPPORT_EMAIL } from '../lib/contact';
+import { CONTACT_EMAIL } from '../lib/contact';
 import { sendLicenseEmail } from './email';
 import type { FulfillmentDeps } from './fulfillment';
 import { matchesAppPublicKey, readSigningKey } from './license';
@@ -58,7 +58,7 @@ export function fulfillmentDeps(origin: string): FulfillmentDeps {
         idempotencyKey,
       }),
     downloadUrl: `${origin}/descargar`,
-    supportEmail: SUPPORT_EMAIL,
+    supportEmail: CONTACT_EMAIL,
     log: logCommerce,
   };
 }

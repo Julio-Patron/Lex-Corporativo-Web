@@ -4,7 +4,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import { DEVICES_PER_LICENSE } from '../../lib/commerce';
-import { CONTACT_EMAIL, SUPPORT_EMAIL } from '../../lib/contact';
+import { CONTACT_EMAIL } from '../../lib/contact';
 import { fulfillOrder, retrieveSession } from '../fulfillment';
 import { issueLicenses, type IssuedLicense } from '../license';
 import { fulfillmentDeps, logCommerce, siteOrigin } from '../server';
@@ -114,7 +114,7 @@ const linkClass = 'font-medium text-tinta underline decoration-oro underline-off
             </ol>
             <p class="mt-8 text-apoyo text-secundario">
               Guarda {plural ? 'tus claves' : 'tu clave'}. Si necesitas ayuda o tu factura (CFDI 4.0), escribe a{' '}
-              <a href={`mailto:${SUPPORT_EMAIL}`} class={linkClass}>{SUPPORT_EMAIL}</a>.
+              <a href={`mailto:${CONTACT_EMAIL}`} class={linkClass}>{CONTACT_EMAIL}</a>.
             </p>
           </>
         )
@@ -128,7 +128,7 @@ const linkClass = 'font-medium text-tinta underline decoration-oro underline-off
               aparecerá en esta página.
             </p>
             <p class="mt-6 text-apoyo text-secundario">
-              ¿Dudas? Escribe a <a href={`mailto:${SUPPORT_EMAIL}`} class={linkClass}>{SUPPORT_EMAIL}</a>.
+              ¿Dudas? Escribe a <a href={`mailto:${CONTACT_EMAIL}`} class={linkClass}>{CONTACT_EMAIL}</a>.
             </p>
           </>
         )
