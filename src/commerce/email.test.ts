@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { licenseEmailContent, licenseEmailFrom, sendLicenseEmail, type LicenseEmail } from './email';
+import { licenseEmailContent, licenseEmailFrom, sendLicenseEmail, type LicenseEmail, type MailTransport } from './email';
 import type { IssuedLicense } from './license';
 
 const license = (id: string): IssuedLicense => ({
@@ -38,26 +38,31 @@ describe('correo de licencia', () => {
     expect(html).not.toContain('<Asociados>');
   });
 
-  it('envía con llave de idempotencia y falla si Resend no acepta el envío', async () => {
-    const fetchImpl = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }));
-    await sendLicenseEmail(email, { apiKey: 're_test', from: 'Lex Corporativo <licencias@lexcorporativo.com.mx>', idempotencyKey: 'licencia-cs_1', fetchImpl });
-    const [url, init] = fetchImpl.mock.calls[0];
-    expect(url).toBe('https://api.resend.com/emails');
-    expect(init.headers).toMatchObject({ Authorization: 'Bearer re_test', 'Idempotency-Key': 'licencia-cs_1' });
-    expect(JSON.parse(init.body)).toMatchObject({ to: ['contacto@ejemplo.mx'], reply_to: 'admin@lexcorporativo.com.mx' });
+  it('entrega al transporte SMTP el remitente, el destinatario, la respuesta y el contenido', async () => {
+    const transport: MailTransport = { sendMail: vi.fn().mockResolvedValue({ messageId: '<1@ejemplo>' }) };
+    await sendLicenseEmail(email, { transport, from: 'Lex Corporativo <admin@lexcorporativo.com.mx>' });
+    const { subject, text, html } = licenseEmailContent(email);
+    expect(transport.sendMail).toHaveBeenCalledWith({
+      from: 'Lex Corporativo <admin@lexcorporativo.com.mx>',
+      to: 'contacto@ejemplo.mx',
+      replyTo: 'admin@lexcorporativo.com.mx',
+      subject,
+      text,
+      html,
+    });
+  });
 
-    fetchImpl.mockResolvedValue(new Response('{}', { status: 422 }));
-    await expect(
-      sendLicenseEmail(email, { apiKey: 're_test', from: 'x@lexcorporativo.com.mx', idempotencyKey: 'licencia-cs_1', fetchImpl })
-    ).rejects.toThrow(/422/);
+  it('propaga el rechazo del servidor de correo para que el webhook reintente', async () => {
+    const transport: MailTransport = { sendMail: vi.fn().mockRejectedValue(new Error('535 Authentication failed')) };
+    await expect(sendLicenseEmail(email, { transport, from: 'x@lexcorporativo.com.mx' })).rejects.toThrow(/535/);
   });
 });
 
 describe('remitente del correo de licencias', () => {
-  it('usa el remitente por omisión cuando la variable falta o está vacía', () => {
-    expect(licenseEmailFrom(undefined)).toBe('Lex Corporativo <licencias@lexcorporativo.com.mx>');
-    expect(licenseEmailFrom('')).toBe('Lex Corporativo <licencias@lexcorporativo.com.mx>');
-    expect(licenseEmailFrom('  ')).toBe('Lex Corporativo <licencias@lexcorporativo.com.mx>');
+  it('usa el buzón admin@ cuando la variable falta o está vacía', () => {
+    expect(licenseEmailFrom(undefined)).toBe('Lex Corporativo <admin@lexcorporativo.com.mx>');
+    expect(licenseEmailFrom('')).toBe('Lex Corporativo <admin@lexcorporativo.com.mx>');
+    expect(licenseEmailFrom('  ')).toBe('Lex Corporativo <admin@lexcorporativo.com.mx>');
     expect(licenseEmailFrom('Lex <l@ejemplo.mx>')).toBe('Lex <l@ejemplo.mx>');
   });
 });

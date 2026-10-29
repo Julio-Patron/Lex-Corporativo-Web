@@ -1,13 +1,17 @@
 // Configuración de la venta en el servidor: lee los secretos (astro:env, nunca se incrustan en el código
-// publicado) y arma Stripe, la llave de licencias y el correo.
+// publicado) y arma Stripe, la llave de licencias y el correo (SMTP del buzón del dominio).
 import {
   LICENSE_EMAIL_FROM,
   LICENSE_SIGNING_KEY,
-  RESEND_API_KEY,
+  SMTP_HOST,
+  SMTP_PASSWORD,
+  SMTP_PORT,
+  SMTP_USER,
   STRIPE_PRICE_LICENCIA,
   STRIPE_SECRET_KEY,
   STRIPE_WEBHOOK_SECRET,
 } from 'astro:env/server';
+import nodemailer from 'nodemailer';
 import { commerceMode } from '../lib/commerce';
 import { CONTACT_EMAIL } from '../lib/contact';
 import { licenseEmailFrom, sendLicenseEmail } from './email';
@@ -52,8 +56,20 @@ export function webhookSecret(): string {
   return required({ STRIPE_WEBHOOK_SECRET }).STRIPE_WEBHOOK_SECRET;
 }
 
+/** Transporte SMTP del correo profesional del dominio (GoDaddy: smtpout.secureserver.net, 465 con TLS). */
+export function mailTransport() {
+  const env = required({ SMTP_USER, SMTP_PASSWORD });
+  const port = Number(SMTP_PORT ?? 465);
+  return nodemailer.createTransport({
+    host: SMTP_HOST ?? 'smtpout.secureserver.net',
+    port,
+    secure: port === 465,
+    auth: { user: env.SMTP_USER, pass: env.SMTP_PASSWORD },
+  });
+}
+
 export function fulfillmentDeps(origin: string): FulfillmentDeps {
-  const env = required({ STRIPE_SECRET_KEY, LICENSE_SIGNING_KEY, RESEND_API_KEY });
+  const env = required({ STRIPE_SECRET_KEY, LICENSE_SIGNING_KEY, SMTP_USER, SMTP_PASSWORD });
   const signingKey = readSigningKey(env.LICENSE_SIGNING_KEY);
   // En producción sólo se emiten claves que la app instalada acepta.
   if (commerceMode === 'live' && !matchesAppPublicKey(signingKey)) {
@@ -62,12 +78,8 @@ export function fulfillmentDeps(origin: string): FulfillmentDeps {
   return {
     stripe: createStripe(env.STRIPE_SECRET_KEY),
     signingKey,
-    sendEmail: (email, idempotencyKey) =>
-      sendLicenseEmail(email, {
-        apiKey: env.RESEND_API_KEY,
-        from: licenseEmailFrom(LICENSE_EMAIL_FROM),
-        idempotencyKey,
-      }),
+    // El candado contra duplicados es la marca licencia_enviada del PaymentIntent (ver fulfillment.ts).
+    sendEmail: (email) => sendLicenseEmail(email, { transport: mailTransport(), from: licenseEmailFrom(LICENSE_EMAIL_FROM) }),
     downloadUrl: `${origin}/descargar`,
     supportEmail: CONTACT_EMAIL,
     log: logCommerce,
