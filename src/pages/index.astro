@@ -12,6 +12,7 @@ import {
   DEVICES_PER_LICENSE,
   formatPesos,
   LAUNCH_PRICE_MXN,
+  MS_STORE_URL,
   REGULAR_PRICE_MXN,
   TRIAL_DAYS,
 } from '../lib/commerce';
@@ -238,6 +239,7 @@ const localFiles = [
 // Preguntas frecuentes: las dudas que frenan una compra B2B, respondidas sin promesas absolutas. La sexta cambia
 // con el estado de la app en Microsoft Store.
 const storePublished = releaseManifest.storeStatus === 'published';
+const storeUrl = releaseManifest.storeUrl ?? MS_STORE_URL;
 const faq: Array<{ q: string; a: string }> = [
   {
     q: '¿Me dan factura?',
@@ -272,7 +274,7 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
 
 <BaseLayout>
   <!-- Portada: el logotipo oficial como protagonista y una descripción en lenguaje cotidiano (§5.1 puntos 1–2 y §6).
-       Fase 0 sin venta: la única acción lleva al recorrido; «Comprar licencia» ocupará su lugar en la Fase 1. -->
+       Fase 0 sin venta: la única acción lleva al recorrido. Debajo, el estado en Microsoft Store según storeStatus. -->
   <section class="bg-tinta text-papel">
     <div class="contenedor flex flex-col items-center pb-20 pt-portada text-center lg:pb-24">
       <h1>
@@ -300,6 +302,23 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
           )
         }
       </div>
+      <p class="mt-6 inline-flex items-center gap-2 text-apoyo text-slate-300">
+        <Icon name="hard-drive" class="h-4 w-4 text-oro" />
+        {
+          storePublished ? (
+            <span>
+              Para Windows 10 y 11 ·{' '}
+              <a href={storeUrl} target="_blank" rel="noopener noreferrer" class="font-semibold text-papel underline decoration-oro underline-offset-4">
+                Disponible en Microsoft Store
+              </a>
+            </span>
+          ) : (
+            <span>
+              Para Windows 10 y 11 · <strong class="font-semibold text-papel">Próximamente en Microsoft Store</strong>
+            </span>
+          )
+        }
+      </p>
     </div>
   </section>
 
@@ -681,7 +700,7 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
   </section>
 
   <!-- Con la venta abierta, «Licencia»: precio de lanzamiento del sitio, compra con Stripe Checkout y prueba gratuita.
-       En Fase 0, «Disponibilidad»: el estado de la venta en palabras simples y un correo para quien quiere saber más. -->
+       En Fase 0, «Disponibilidad»: el estado en Microsoft Store (storeStatus) y un correo para quien quiere saber más. -->
   {
     commerceEnabled ? (
       <section id="licencia" class="scroll-mt-20 bg-papel py-20 lg:py-seccion">
@@ -759,16 +778,45 @@ const headingClass = 'font-editorial text-titulo-2 font-semibold text-tinta';
         <div class="contenedor">
           <h2 class={headingClass}>Disponibilidad</h2>
           <p class="mt-4 max-w-[46rem] text-entrada text-tinta">
-            Lex Corporativo está en pruebas con usuarios y abrirá su venta próximamente.
+            {
+              storePublished
+                ? `Lex Corporativo ${releaseManifest.version} para Windows ya está en Microsoft Store, con ${TRIAL_DAYS} días de prueba gratuita.`
+                : `Lex Corporativo ${releaseManifest.version} para Windows está en certificación en Microsoft Store.`
+            }
           </p>
-          <p class="mt-2 max-w-[46rem] text-cuerpo text-secundario">Para conocer el precio o saber cuándo abre, escríbenos.</p>
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            class="mt-8 inline-flex items-center gap-2.5 rounded-lg bg-tinta px-6 py-3.5 text-apoyo font-semibold text-papel shadow-sm transition-colors hover:bg-tinta-soft"
-          >
-            <Icon name="mail" class="h-5 w-5 text-oro" />
-            {CONTACT_EMAIL}
-          </a>
+          <p class="mt-2 max-w-[46rem] text-cuerpo text-secundario">
+            {
+              storePublished
+                ? 'La venta de licencias anuales abre en este sitio muy pronto. Para conocer el precio, escríbenos.'
+                : `Al publicarse podrás instalarlo desde Microsoft Store con ${TRIAL_DAYS} días de prueba gratuita y comprar aquí tu licencia anual. Para conocer el precio o recibir aviso, escríbenos.`
+            }
+          </p>
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            {
+              storePublished ? (
+                <a
+                  href={storeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-2 rounded-lg bg-oro px-6 py-3.5 text-apoyo font-semibold text-tinta shadow-sm transition-colors hover:bg-[#d3b06a]"
+                >
+                  Obtener en Microsoft Store
+                  <Icon name="external-link" class="h-4 w-4" />
+                </a>
+              ) : (
+                <p class="inline-flex rounded-lg bg-operativo px-6 py-3.5 text-apoyo font-semibold text-secundario ring-1 ring-slate-200">
+                  Próximamente en Microsoft Store
+                </p>
+              )
+            }
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              class="inline-flex items-center gap-2.5 rounded-lg bg-tinta px-6 py-3.5 text-apoyo font-semibold text-papel shadow-sm transition-colors hover:bg-tinta-soft"
+            >
+              <Icon name="mail" class="h-5 w-5 text-oro" />
+              {CONTACT_EMAIL}
+            </a>
+          </div>
         </div>
       </section>
     )
