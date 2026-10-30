@@ -1,18 +1,19 @@
 {
   "schemaVersion": 1,
   "sitePhase": 0,
-  "channel": "pilot",
+  "channel": "candidate",
   "distribution": "microsoft-store",
   "storeId": "9N0W0XBGQ37L",
   "storeUrl": "https://apps.microsoft.com/detail/9N0W0XBGQ37L",
-  "version": "1.0.0-rc.19",
-  "publishedAt": "2026-10-21T20:29:36Z",
-  "sourceSha": "f78b52bb183fb155ced7ed433b03b2972e045d20",
+  "storeStatus": "certifying",
+  "version": "1.0.0",
+  "publishedAt": "2026-10-29T12:00:13Z",
+  "sourceSha": "6797bb8715bbe9b52fd01ace544abea0cd3e8394",
   "installer": {
-    "fileName": "Lex-Corporativo-Setup-1.0.0-rc.19.exe",
+    "fileName": "Lex-Corporativo-Store-1.0.0.appx",
     "url": null,
-    "bytes": 354625877,
-    "sha256": "04cdc2fe57f06e81119e08cc4e9b09e6b6ade0ac319e4afa3527b7e5bb4bedea",
+    "bytes": 543299080,
+    "sha256": "0428576a0d7ea1914f5248b32068f9d018a2e24afa5de8688445ce9b49438ada",
     "signed": false,
     "signer": null,
     "thumbprint": null
@@ -31,7 +32,10 @@
     "cutoffDate": "2026-10-20",
     "manifestSha256": "64c0719b9b10c43403b30a252cbc0a819422eead59a24892f6760dc8cd4b1a34"
   },
-  "byokProviders": ["gemini", "openai", "anthropic"],
-  "releaseNotesUrl": "https://lexcorporativo.com.mx/recursos/notas-de-version#1-0-0-rc-19",
-  "supportStatus": "pilot"
+  "byokProviders": [
+    "gemini",
+    "openai",
+    "anthropic"
+  ],
+  "supportStatus": "candidate"
 }

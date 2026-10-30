@@ -29,7 +29,7 @@ function deps(session: Partial<Stripe.Checkout.Session>) {
     signingKey: privateKey,
     sendEmail: vi.fn().mockResolvedValue(undefined),
     downloadUrl: 'https://lexcorporativo.com.mx/descargar',
-    supportEmail: 'soporte@lexcorporativo.com.mx',
+    supportEmail: 'admin@lexcorporativo.com.mx',
   };
   return { value, stripe };
 }
@@ -53,7 +53,7 @@ describe('webhook de Stripe', () => {
   });
 
   it('propaga el error de la entrega para que Stripe reintente', async () => {
-    const fulfill = vi.fn().mockRejectedValue(new Error('Resend caído'));
+    const fulfill = vi.fn().mockRejectedValue(new Error('Servidor de correo caído'));
     await expect(handleStripeEvent(event('checkout.session.completed', { id: 'cs_1', payment_status: 'paid' }), { fulfill })).rejects.toThrow();
   });
 });
@@ -90,7 +90,7 @@ describe('entrega', () => {
 
   it('si falla el correo no marca la compra como enviada', async () => {
     const { value, stripe } = deps({});
-    vi.mocked(value.sendEmail).mockRejectedValue(new Error('Resend caído'));
+    vi.mocked(value.sendEmail).mockRejectedValue(new Error('Servidor de correo caído'));
     await expect(fulfillOrder('cs_test_123', value)).rejects.toThrow();
     expect(stripe.paymentIntents.update).not.toHaveBeenCalled();
   });

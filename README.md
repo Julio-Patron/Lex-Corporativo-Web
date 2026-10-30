@@ -4,7 +4,8 @@ Repositorio del sitio web comercial de **Lex Corporativo Desktop** (`https://lex
 
 ## Estado actual y canal de distribución
 
-- **Canal de distribución para Windows**: **Microsoft Store** (`distribution: "microsoft-store"`, Store ID `9N0W0XBGQ37L`, `https://apps.microsoft.com/detail/9N0W0XBGQ37L`), firmado y actualizado por Microsoft sin alertas de SmartScreen. Mientras concluye la revisión inicial en Partner Center, `release-manifest.json` permanece en **Fase 0 (`sitePhase: 0`)**.
+- **Canal de distribución para Windows**: **Microsoft Store** (`distribution: "microsoft-store"`, Store ID `9N0W0XBGQ37L`, `https://apps.microsoft.com/detail/9N0W0XBGQ37L`, paquete `Julio-Patrn.LexCorporativo_3xysbhv0k8yfa`), firmado y actualizado por Microsoft sin alertas de SmartScreen. `release-manifest.json` lleva `storeStatus` (`certifying` mientras Microsoft revisa el paquete, `published` cuando la ficha es pública) y permanece en **Fase 0 (`sitePhase: 0`)** hasta el lanzamiento; el validador no admite Fase 1 con la app sin publicar.
+- **Contacto público único**: `admin@lexcorporativo.com.mx` ([`src/lib/contact.ts`](./src/lib/contact.ts)), buzón del correo profesional del dominio. El correo de licencias sale por SMTP desde ese mismo buzón (`nodemailer`, servidor de GoDaddy), sin proveedor adicional ni cambios de DNS.
 - **Datos leídos dinámicamente de manifiestos** (las cifras vigentes viven sólo ahí; no se copian a mano):
   - [`src/data/corpus-manifest.json`](./src/data/corpus-manifest.json): sincronizado con `legal-runtime/corpus/corpus-manifest.json` de `main` en el repositorio de la aplicación (leyes incluidas, artículos y versión del corpus).
   - [`src/data/release-manifest.json`](./src/data/release-manifest.json): contrato de release según **§7** (canal `microsoft-store` o `direct`, Store ID/URL, versión, commit y estado de firma).
@@ -26,7 +27,9 @@ La descarga desde Microsoft Store incluye **7 días de prueba gratuita**; lo que
 | --- | --- | --- |
 | `off` | Fase 0 (por omisión mientras está en revisión de tienda) | Sitio estático sin precio ni descarga |
 | `preview` | `COMMERCE_PREVIEW=1` fuera de producción | Venta completa con llaves de prueba de Stripe |
-| `live` | `sitePhase` 1 en `release-manifest.json` (con Store URL oficial o instalador firmado) | Venta en producción |
+| `live` | `sitePhase` 1 en `release-manifest.json` (con `storeStatus: "published"` o instalador firmado) | Venta en producción |
+
+El precio que muestra el sitio es una constante, `LAUNCH_PRICE_MXN` en [`src/lib/commerce.ts`](./src/lib/commerce.ts) (1,490 MXN de lanzamiento; 4,900 MXN de referencia tachados). Con la venta activa, la build comprueba contra Stripe que `STRIPE_PRICE_LICENCIA` cobra exactamente ese importe como pago único en MXN con IVA incluido y falla si difiere; sin llaves (CI) compila y sólo avisa. Cambiar el precio implica cambiar la constante y el precio en Stripe.
 
 Con la venta activa se agregan, mediante el adaptador de Vercel:
 
@@ -34,8 +37,18 @@ Con la venta activa se agregan, mediante el adaptador de Vercel:
 - **`/api/checkout`**: crea la sesión de Stripe Checkout (pago único anual en MXN, 1 a 10 licencias, titular y RFC para CFDI 4.0).
 - **`/api/stripe/webhook`**: verifica la firma y entrega las claves `LEX1` firmadas con `Ed25519` en `checkout.session.completed` y `checkout.session.async_payment_succeeded`.
 - **`/comprar/gracias`**: muestra las claves anuales al volver del pago.
+- **`/comprar/no-disponible`** (estática): aviso al que lleva `/api/checkout` si no logra abrir el pago; una visita por GET a `/api/checkout` vuelve a `/#licencia`.
 
-La entrega es idempotente: las claves se derivan determinísticamente de la sesión (la misma compra produce siempre las mismas claves con vigencia de 365 días), el correo sale una sola vez (llave de idempotencia de Resend y marca `licencia_enviada` en el PaymentIntent) y los registros sólo contienen folios. Las variables necesarias están en [`.env.example`](./.env.example); sus valores van únicamente en Vercel como variables *Sensitive*.
+La entrega es idempotente: las claves se derivan determinísticamente de la sesión (la misma compra produce siempre las mismas claves con vigencia de 365 días), el correo sale una sola vez (marca `licencia_enviada` en el PaymentIntent) y los registros sólo contienen folios. Las variables necesarias están en [`.env.example`](./.env.example); sus valores van únicamente en Vercel como variables *Sensitive*.
+
+## Lanzamiento
+
+Cuando Microsoft publique la app y `https://apps.microsoft.com/detail/9N0W0XBGQ37L` abra al público:
+
+1. Comprobar en Vercel (Producción) que existen `STRIPE_SECRET_KEY`, `STRIPE_PRICE_LICENCIA`, `STRIPE_WEBHOOK_SECRET`, `LICENSE_SIGNING_KEY`, `SMTP_USER`, `SMTP_PASSWORD` y `LICENSE_EMAIL_FROM` (`SMTP_HOST` y `SMTP_PORT` son opcionales). La build de producción se detiene si faltan las llaves de Stripe o si el precio no coincide con `LAUNCH_PRICE_MXN`.
+2. En `src/data/release-manifest.json`: `storeStatus: "published"`, `sitePhase: 1`, `channel: "stable"`. `npm run check`, commit y despliegue a `main`.
+3. Comprar una licencia con tarjeta propia, activarla en la app, verificar el correo y que el webhook responde 200 en Stripe, y reembolsar desde Stripe.
+4. Vigilar la primera semana los registros `venta` en Vercel.
 
 ## Comandos
 

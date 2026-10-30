@@ -1,4 +1,4 @@
-// Correo con las claves de licencia anual, enviado con la API de Resend.
+// Correo con las claves de licencia anual, enviado por SMTP desde el buzón del dominio (correo profesional de GoDaddy).
 import type { IssuedLicense } from './license';
 import { DEVICES_PER_LICENSE } from '../lib/commerce';
 
@@ -19,6 +19,13 @@ function formatExpiration(iso: string | null): string {
     new Date(iso)
   );
   return `vigente hasta el ${formatted}`;
+}
+
+export const DEFAULT_LICENSE_EMAIL_FROM = 'Lex Corporativo <admin@lexcorporativo.com.mx>';
+
+/** Remitente configurado (LICENSE_EMAIL_FROM) o el de omisión si falta o está vacío. */
+export function licenseEmailFrom(configured: string | undefined): string {
+  return configured?.trim() || DEFAULT_LICENSE_EMAIL_FROM;
 }
 
 export function licenseEmailContent({ holder, licenses, downloadUrl, supportEmail }: Omit<LicenseEmail, 'to'>) {
@@ -58,22 +65,13 @@ ${licenses
   return { subject, text, html };
 }
 
-/** Envía el correo. La llave de idempotencia evita duplicados si el webhook y la página de confirmación coinciden. */
-export async function sendLicenseEmail(
-  email: LicenseEmail,
-  { apiKey, from, idempotencyKey, fetchImpl = fetch }: { apiKey: string; from: string; idempotencyKey: string; fetchImpl?: typeof fetch }
-): Promise<void> {
+/** Lo mínimo que se necesita de un transporte de nodemailer; así los tests no abren conexiones. */
+export interface MailTransport {
+  sendMail(message: { from: string; to: string; replyTo: string; subject: string; text: string; html: string }): Promise<unknown>;
+}
+
+/** Envía el correo por el transporte dado. Si el servidor lo rechaza, el error se propaga y el webhook reintenta. */
+export async function sendLicenseEmail(email: LicenseEmail, { transport, from }: { transport: MailTransport; from: string }): Promise<void> {
   const { subject, text, html } = licenseEmailContent(email);
-  const response = await fetchImpl('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-      'Idempotency-Key': idempotencyKey,
-    },
-    body: JSON.stringify({ from, to: [email.to], reply_to: email.supportEmail, subject, text, html }),
-  });
-  if (!response.ok) {
-    throw new Error(`Resend respondió ${response.status} al enviar la licencia.`);
-  }
+  await transport.sendMail({ from, to: email.to, replyTo: email.supportEmail, subject, text, html });
 }
