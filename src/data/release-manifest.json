@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "sitePhase": 0,
-  "channel": "candidate",
+  "sitePhase": 1,
+  "channel": "stable",
   "distribution": "microsoft-store",
   "storeId": "9N0W0XBGQ37L",
   "storeUrl": "https://apps.microsoft.com/detail/9N0W0XBGQ37L",
-  "storeStatus": "certifying",
+  "storeStatus": "published",
   "version": "1.0.1",
   "publishedAt": "2026-11-02T09:38:54.985Z",
   "sourceSha": "fd47761dd42e55806793ccd01c200a4451732c95",
@@ -37,5 +37,5 @@
     "openai",
     "anthropic"
   ],
-  "supportStatus": "candidate"
+  "supportStatus": "stable"
 }
