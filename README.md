@@ -9,7 +9,7 @@ Repositorio del sitio web comercial de **Lex Corporativo Desktop** (`https://lex
 - **Datos leídos dinámicamente de manifiestos** (las cifras vigentes viven sólo ahí; no se copian a mano):
   - [`src/data/corpus-manifest.json`](./src/data/corpus-manifest.json): sincronizado con `legal-runtime/corpus/corpus-manifest.json` de `main` en el repositorio de la aplicación (leyes incluidas, artículos y versión del corpus).
   - [`src/data/release-manifest.json`](./src/data/release-manifest.json): contrato de release según **§7** (canal `microsoft-store` o `direct`, Store ID/URL, versión, commit y estado de firma).
-  - [`src/data/legal.json`](./src/data/legal.json): identidad fiscal y domicilio del responsable para el Aviso de privacidad (`/privacidad`), Términos y condiciones (`/terminos`) y Política de reembolsos (`/reembolsos`).
+  - [`src/data/legal.json`](./src/data/legal.json): nombre comercial, sede y jurisdicción aplicables al Aviso de privacidad (`/privacidad`), Términos y condiciones (`/terminos`) y Política de reembolsos (`/reembolsos`).
 - **Activos vectoriales de marca (`public/brand/`)**:
   - `isotipo.svg`, `isotipo-mono-claro.svg`, `isotipo-mono-oscuro.svg`.
   - `lockup-oscuro.svg` y `lockup-claro.svg` con la leyenda **“Sistema de Inteligencia Jurídica”**.

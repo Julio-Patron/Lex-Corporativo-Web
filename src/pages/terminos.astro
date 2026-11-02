@@ -34,10 +34,10 @@ const linkClass = 'font-medium text-tinta underline decoration-oro underline-off
     <section class="space-y-3">
       <h2 class={h2Class}>1. Identidad del proveedor</h2>
       <p class="text-cuerpo text-secundario">
-        Lex Corporativo es operado y comercializado en México por{' '}
-        <strong class="font-semibold text-tinta">{legal.razonSocial}</strong> (RFC{' '}
-        <span class="font-mono text-apoyo text-tinta">{legal.rfc}</span>), con domicilio en {legal.domicilio} y correo de
-        atención <a href={`mailto:${CONTACT_EMAIL}`} class={linkClass}>{CONTACT_EMAIL}</a>.
+        <strong class="font-semibold text-tinta">{legal.nombreComercial}</strong> opera y comercializa este programa desde{' '}
+        {legal.ubicacion}, con correo oficial de atención{' '}
+        <a href={`mailto:${CONTACT_EMAIL}`} class={linkClass}>{CONTACT_EMAIL}</a>. Los datos fiscales del emisor se incluyen en
+        cada comprobante fiscal digital (CFDI 4.0) expedido al adquirir una licencia.
       </p>
     </section>
 
@@ -70,8 +70,6 @@ const linkClass = 'font-medium text-tinta underline decoration-oro underline-off
         usuario titular, incluyendo las actualizaciones del programa y de las leyes publicadas durante ese año.
       </p>
       <p class="text-cuerpo text-secundario">
-        El importe publicado en el momento de la compra incluye el Impuesto al Valor Agregado (IVA) en pesos mexicanos y se cubre
-        en un <strong class="font-semibold text-tinta">pago único a través de Stripe, sin cargos automáticos de renovación</strong>.
         Al concluir los 12 meses, si decides no adquirir un nuevo periodo anual, las funciones de Auditar y Generar solicitan una
         licencia vigente, mientras que el Buscador, las Leyes, la exportación de tu Portafolio y tus copias de seguridad siguen
         disponibles en tu computadora.
