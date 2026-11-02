@@ -65,4 +65,6 @@ npm run dev
 
 # Verificación completa: manifiestos, textos, pruebas, build de producción y enlaces de dist/
 npm run check
+npm run verify:desktop
+npm run sync:desktop
 ```

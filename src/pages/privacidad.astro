@@ -50,7 +50,7 @@ const leaves = [
 ];
 
 const eraseSteps = [
-  'En el programa, abre Configuración › Datos › Eliminar todos los datos y confirma escribiendo ELIMINAR. Así se borran tu portafolio y lo que estabas redactando.',
+  'En el programa, abre Configuración › Datos y privacidad › Eliminar todos los datos y confirma escribiendo ELIMINAR. Así se borran tu portafolio y lo que estabas redactando.',
   'En Configuración › Inteligencia artificial, elimina la clave de cada proveedor que hayas conectado.',
   'Cierra el programa y desinstálalo desde Configuración de Windows › Aplicaciones › Lex Corporativo.',
   `Al desinstalar, Windows elimina también la carpeta del paquete (${APP_DATA_DIR}). Si lo deseas, revoca la clave en tu cuenta del proveedor de inteligencia artificial.`,
@@ -184,7 +184,7 @@ const listClass = 'mt-3 list-disc space-y-2 pl-5 text-cuerpo text-secundario mar
         <h3 class={h3Class}>Cómo borrar todo</h3>
         <p class="mt-3 text-cuerpo text-secundario">
           Las actualizaciones del programa conservan tu portafolio. Si deseas cambiar de equipo o respaldar tus asuntos antes de
-          desinstalar, exporta una copia de seguridad con contraseña desde Configuración › Datos. Para borrarlo todo:
+          desinstalar, exporta una copia de seguridad con contraseña desde Configuración › Datos y privacidad. Para borrarlo todo:
         </p>
         <ol class="mt-3 list-decimal space-y-2 pl-5 text-cuerpo text-secundario marker:font-semibold marker:text-tinta">
           {eraseSteps.map((step) => <li>{step}</li>)}

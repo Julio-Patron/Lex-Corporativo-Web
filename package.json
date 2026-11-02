@@ -17,6 +17,9 @@
     "validate:manifests": "node scripts/validate-manifests.mjs",
     "validate:copy": "node scripts/verify-copy-compliance.mjs",
     "validate:links": "node scripts/verify-links.mjs",
+    "verify:desktop": "node scripts/sync-desktop.mjs",
+    "sync:desktop": "node scripts/sync-desktop.mjs --write",
+    "sync:desktop:release": "node scripts/sync-desktop.mjs --write --release",
     "test": "vitest run",
     "check": "node scripts/validate-manifests.mjs && node scripts/verify-copy-compliance.mjs && vitest run && astro build && node scripts/verify-links.mjs"
   },
