@@ -32,6 +32,14 @@ export default defineConfig({
   // Todo se prerenderiza; con la venta activa, el pago, el webhook y la confirmación corren en Vercel.
   output: 'static',
   adapter: commerceMode === 'off' ? undefined : vercel(),
+  security: {
+    // Necesario para que NodeApp en Vercel acepte x-forwarded-host al verificar el origen de POST /api/checkout.
+    allowedDomains: [
+      { hostname: 'lexcorporativo.com.mx', protocol: 'https' },
+      { hostname: 'www.lexcorporativo.com.mx', protocol: 'https' },
+      { hostname: '**.vercel.app', protocol: 'https' },
+    ],
+  },
   integrations: [
     tailwind({
       applyBaseStyles: false,
