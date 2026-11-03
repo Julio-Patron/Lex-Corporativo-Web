@@ -61,9 +61,12 @@ export default defineConfig({
   },
   vite: {
     define: { __COMMERCE_MODE__: JSON.stringify(commerceMode) },
+    build: {
+      assetsInlineLimit: 0,
+    },
   },
   compressHTML: true,
   build: {
-    inlineStylesheets: 'auto',
+    inlineStylesheets: 'never',
   },
 });

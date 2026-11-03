@@ -111,7 +111,7 @@ const navLinks = [
     <meta name="twitter:image" content={ogImageUrl} />
 
     <!-- Datos estructurados Schema.org -->
-    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />
   </head>
   <body class="flex min-h-screen flex-col bg-papel text-tinta selection:bg-oro/25 selection:text-tinta">
     <!-- Enlace de salto accesible (WCAG 2.2 AA) -->
