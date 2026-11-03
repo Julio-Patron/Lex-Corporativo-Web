@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import type Stripe from 'stripe';
 import { describe, expect, it, vi } from 'vitest';
-import { fulfillOrder, handleStripeEvent, type FulfillmentDeps } from './fulfillment';
+import { fulfillOrder, handleStripeEvent, viewOrder, type FulfillmentDeps } from './fulfillment';
 
 const { privateKey } = crypto.generateKeyPairSync('ed25519');
 
@@ -66,8 +66,7 @@ describe('entrega', () => {
     if (result.status !== 'fulfilled') return;
     expect(result.licenses).toHaveLength(2);
     expect(value.sendEmail).toHaveBeenCalledWith(
-      expect.objectContaining({ to: 'contacto@ejemplo.mx', holder: 'Despacho Pérez, S.C.', licenses: result.licenses }),
-      'licencia-cs_test_123'
+      expect.objectContaining({ to: 'contacto@ejemplo.mx', holder: 'Despacho Pérez, S.C.', licenses: result.licenses })
     );
     expect(stripe.paymentIntents.update).toHaveBeenCalledWith('pi_123', {
       metadata: { licencias: result.licenses.map((license) => license.claims.id).join(','), licencia_enviada: 'si' },
@@ -93,5 +92,43 @@ describe('entrega', () => {
     vi.mocked(value.sendEmail).mockRejectedValue(new Error('Servidor de correo caído'));
     await expect(fulfillOrder('cs_test_123', value)).rejects.toThrow();
     expect(stripe.paymentIntents.update).not.toHaveBeenCalled();
+  });
+
+  it('si el correo salió pero no se pudo marcar el pago, no falla: un reintento de Stripe duplicaría el correo', async () => {
+    const { value, stripe } = deps({});
+    const log = vi.fn();
+    value.log = log;
+    stripe.paymentIntents.update.mockRejectedValue(new Error('Stripe caído'));
+    await expect(fulfillOrder('cs_test_123', value)).resolves.toMatchObject({ status: 'fulfilled' });
+    expect(value.sendEmail).toHaveBeenCalledTimes(1);
+    expect(log).toHaveBeenCalledWith('correo enviado sin marcar el pago', expect.objectContaining({ session: 'cs_test_123' }));
+  });
+
+  it('sin PaymentIntent (compra sin cobro) entrega sin fallar', async () => {
+    const { value, stripe } = deps({ payment_intent: null, payment_status: 'no_payment_required' });
+    await expect(fulfillOrder('cs_test_123', value)).resolves.toMatchObject({ status: 'fulfilled' });
+    expect(value.sendEmail).toHaveBeenCalledTimes(1);
+    expect(stripe.paymentIntents.update).not.toHaveBeenCalled();
+  });
+});
+
+describe('consulta de la compra para la página de confirmación', () => {
+  it('devuelve las mismas claves que la entrega, sin enviar correo ni modificar el pago', async () => {
+    const { value, stripe } = deps({});
+    const shown = await viewOrder('cs_test_123', { stripe: value.stripe, signingKey: value.signingKey });
+    expect(value.sendEmail).not.toHaveBeenCalled();
+    expect(stripe.paymentIntents.update).not.toHaveBeenCalled();
+
+    const delivered = await fulfillOrder('cs_test_123', value);
+    if (shown.status !== 'paid' || delivered.status !== 'fulfilled') throw new Error('Se esperaba una compra pagada.');
+    expect(shown.licenses).toHaveLength(2);
+    expect(shown.licenses.map((license) => license.key)).toEqual(delivered.licenses.map((license) => license.key));
+  });
+
+  it('un pago pendiente no emite claves', async () => {
+    const { value } = deps({ payment_status: 'unpaid' });
+    const result = await viewOrder('cs_test_123', { stripe: value.stripe, signingKey: value.signingKey });
+    expect(result.status).toBe('pending');
+    expect(result).not.toHaveProperty('licenses');
   });
 });

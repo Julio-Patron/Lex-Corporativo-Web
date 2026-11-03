@@ -1,6 +1,6 @@
-// Entrega de la compra: emite las claves y las envía por correo una sola vez.
-// La llama el webhook de Stripe (camino principal) y también la página de confirmación, por si el aviso
-// de Stripe todavía no llega. El PaymentIntent guarda los folios y la marca de envío como registro de venta.
+// Entrega de la compra. Sólo el webhook de Stripe envía el correo, y lo hace una vez: la marca licencia_enviada del
+// PaymentIntent evita repetirlo en los reintentos y guarda los folios como registro de venta. La página de confirmación
+// únicamente consulta: las claves se derivan de la sesión, así que muestra las mismas que llegan por correo.
 import type Stripe from 'stripe';
 import type crypto from 'node:crypto';
 import { issueLicenses, type IssuedLicense } from './license';
@@ -9,10 +9,13 @@ import type { LicenseEmail } from './email';
 
 export const EMAIL_SENT_METADATA = 'licencia_enviada';
 
-export interface FulfillmentDeps {
+export interface OrderViewDeps {
   stripe: Stripe;
   signingKey: crypto.KeyObject;
-  sendEmail: (email: LicenseEmail, idempotencyKey: string) => Promise<void>;
+}
+
+export interface FulfillmentDeps extends OrderViewDeps {
+  sendEmail: (email: LicenseEmail) => Promise<void>;
   downloadUrl: string;
   supportEmail: string;
   log?: (message: string, data?: Record<string, unknown>) => void;
@@ -22,8 +25,19 @@ export type FulfillmentResult =
   | { status: 'pending'; session: Stripe.Checkout.Session }
   | { status: 'fulfilled'; session: Stripe.Checkout.Session; licenses: IssuedLicense[]; emailSent: boolean };
 
+export type OrderView =
+  | { status: 'pending'; session: Stripe.Checkout.Session }
+  | { status: 'paid'; session: Stripe.Checkout.Session; licenses: IssuedLicense[] };
+
 export function retrieveSession(stripe: Stripe, sessionId: string): Promise<Stripe.Checkout.Session> {
   return stripe.checkout.sessions.retrieve(sessionId, { expand: ['line_items', 'payment_intent'] });
+}
+
+/** Consulta una compra para mostrarla. No envía correo ni modifica el pago: se puede repetir sin efectos. */
+export async function viewOrder(sessionId: string, { stripe, signingKey }: OrderViewDeps): Promise<OrderView> {
+  const session = await retrieveSession(stripe, sessionId);
+  if (!isPaid(session)) return { status: 'pending', session };
+  return { status: 'paid', session, licenses: issueLicenses(orderFromSession(session), signingKey) };
 }
 
 export async function fulfillOrder(sessionId: string, deps: FulfillmentDeps): Promise<FulfillmentResult> {
@@ -40,17 +54,26 @@ export async function fulfillOrder(sessionId: string, deps: FulfillmentDeps): Pr
   const alreadySent = paymentIntent?.metadata?.[EMAIL_SENT_METADATA] === 'si';
 
   if (!alreadySent && order.email) {
-    await deps.sendEmail(
-      { to: order.email, holder: licenses[0].claims.holder, licenses, downloadUrl: deps.downloadUrl, supportEmail: deps.supportEmail },
-      `licencia-${session.id}`
-    );
-    if (paymentIntent) {
-      await deps.stripe.paymentIntents.update(paymentIntent.id, {
-        metadata: { licencias: licenses.map((license) => license.claims.id).join(','), [EMAIL_SENT_METADATA]: 'si' },
-      });
-    }
+    await deps.sendEmail({
+      to: order.email,
+      holder: licenses[0].claims.holder,
+      licenses,
+      downloadUrl: deps.downloadUrl,
+      supportEmail: deps.supportEmail,
+    });
+    const folios = licenses.map((license) => license.claims.id);
     // Nunca se registra la clave ni el correo completo.
-    log('licencias enviadas', { session: session.id, folios: licenses.map((license) => license.claims.id) });
+    log('licencias enviadas', { session: session.id, folios });
+    if (paymentIntent) {
+      try {
+        await deps.stripe.paymentIntents.update(paymentIntent.id, {
+          metadata: { licencias: folios.join(','), [EMAIL_SENT_METADATA]: 'si' },
+        });
+      } catch (error) {
+        // El correo ya salió: si esto hiciera fallar el webhook, Stripe reintentaría y lo enviaría otra vez.
+        log('correo enviado sin marcar el pago', { session: session.id, folios, error: error instanceof Error ? error.message : String(error) });
+      }
+    }
   }
 
   return { status: 'fulfilled', session, licenses, emailSent: alreadySent || Boolean(order.email) };

@@ -1,19 +1,18 @@
 ---
-// /comprar/gracias: confirmación de compra (se genera en cada visita). Muestra las claves de una sesión pagada
-// y, si el aviso de Stripe aún no llegó, entrega la compra desde aquí (la entrega es idempotente).
+// /comprar/gracias: confirmación de compra (se genera en cada visita). Muestra las claves de una sesión pagada.
+// Sólo consulta: el correo lo envía el webhook de Stripe, así visitar o recargar esta página no tiene efectos.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import { DEVICES_PER_LICENSE } from '../../lib/commerce';
 import { CONTACT_EMAIL } from '../../lib/contact';
-import { fulfillOrder, retrieveSession } from '../fulfillment';
-import { issueLicenses, type IssuedLicense } from '../license';
-import { fulfillmentDeps, logCommerce, siteOrigin } from '../server';
-import { isPaid, orderFromSession } from '../stripe';
+import { viewOrder } from '../fulfillment';
+import type { IssuedLicense } from '../license';
+import { logCommerce, orderViewDeps } from '../server';
 
 export const prerender = false;
 
 type State =
-  | { kind: 'paid'; licenses: IssuedLicense[]; email: string | null; emailSent: boolean }
+  | { kind: 'paid'; licenses: IssuedLicense[]; email: string | null }
   | { kind: 'pending'; email: string | null }
   | { kind: 'missing' }
   | { kind: 'error' };
@@ -27,24 +26,9 @@ let state: State = { kind: 'missing' };
 
 if (/^cs_(test|live)_[A-Za-z0-9]+$/.test(sessionId)) {
   try {
-    const deps = fulfillmentDeps(siteOrigin(Astro.url));
-    try {
-      const result = await fulfillOrder(sessionId, deps);
-      const email = result.session.customer_details?.email ?? null;
-      state =
-        result.status === 'fulfilled'
-          ? { kind: 'paid', licenses: result.licenses, email, emailSent: result.emailSent }
-          : { kind: 'pending', email };
-    } catch (error) {
-      // Si falla el correo, las claves se muestran igual; el webhook lo reintentará.
-      if ((error as { code?: string }).code === 'resource_missing') throw error;
-      logCommerce('entrega desde la confirmación fallida', { error: error instanceof Error ? error.message : String(error) });
-      const session = await retrieveSession(deps.stripe, sessionId);
-      const email = session.customer_details?.email ?? null;
-      state = isPaid(session)
-        ? { kind: 'paid', licenses: issueLicenses(orderFromSession(session), deps.signingKey), email, emailSent: false }
-        : { kind: 'pending', email };
-    }
+    const result = await viewOrder(sessionId, orderViewDeps());
+    const email = result.session.customer_details?.email ?? null;
+    state = result.status === 'paid' ? { kind: 'paid', licenses: result.licenses, email } : { kind: 'pending', email };
   } catch (error) {
     const missing = (error as { code?: string }).code === 'resource_missing';
     if (!missing) logCommerce('confirmación fallida', { error: error instanceof Error ? error.message : String(error) });
@@ -81,7 +65,7 @@ const linkClass = 'font-medium text-tinta underline decoration-oro underline-off
               {plural
                 ? `hasta ${DEVICES_PER_LICENSE} equipos personales con Windows por licencia`
                 : `hasta ${DEVICES_PER_LICENSE} equipos personales con Windows`}.
-              {state.emailSent && state.email && <> También {plural ? 'las enviamos' : 'la enviamos'} a {state.email}.</>}
+              {state.email && <> También {plural ? 'llegan' : 'llega'} por correo a {state.email}.</>}
             </p>
 
             <ol class="mt-10 space-y-5">
