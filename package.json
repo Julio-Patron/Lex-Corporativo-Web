@@ -20,14 +20,15 @@
     "verify:desktop": "node scripts/sync-desktop.mjs",
     "sync:desktop": "node scripts/sync-desktop.mjs --write",
     "sync:desktop:release": "node scripts/sync-desktop.mjs --write --release",
+    "lint": "astro sync && tsc --noEmit",
     "test": "vitest run",
-    "check": "node scripts/validate-manifests.mjs && node scripts/verify-copy-compliance.mjs && vitest run && astro build && node scripts/verify-links.mjs"
+    "check": "node scripts/validate-manifests.mjs && node scripts/verify-copy-compliance.mjs && astro sync && tsc --noEmit && vitest run && astro build && node scripts/verify-links.mjs"
   },
   "dependencies": {
     "@astrojs/tailwind": "^6.0.2",
     "@astrojs/vercel": "^8.2.11",
     "astro": "^5.5.4",
-    "nodemailer": "^7.0.13",
+    "nodemailer": "^10.3.1",
     "stripe": "^23.1.0",
     "tailwindcss": "^3.4.17"
   },

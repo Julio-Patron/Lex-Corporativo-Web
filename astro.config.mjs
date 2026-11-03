@@ -66,6 +66,9 @@ export default defineConfig({
     },
   },
   compressHTML: true,
+  image: {
+    service: { entrypoint: 'astro/assets/services/noop' },
+  },
   build: {
     inlineStylesheets: 'never',
   },

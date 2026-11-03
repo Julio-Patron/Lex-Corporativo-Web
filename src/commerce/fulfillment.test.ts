@@ -44,12 +44,21 @@ describe('webhook de Stripe', () => {
     expect(fulfill.mock.calls).toEqual([['cs_1'], ['cs_2']]);
   });
 
-  it('no entrega pagos pendientes, fallidos ni otros eventos', async () => {
+  it('no entrega pagos pendientes o fallidos y registra reembolsos y disputas para auditoría', async () => {
     const fulfill = vi.fn();
-    await handleStripeEvent(event('checkout.session.completed', { id: 'cs_1', payment_status: 'unpaid' }), { fulfill });
-    await handleStripeEvent(event('checkout.session.async_payment_failed', { id: 'cs_2', payment_status: 'unpaid' }), { fulfill });
-    await handleStripeEvent(event('charge.refunded', { id: 'ch_1' }), { fulfill });
+    const log = vi.fn();
+    await handleStripeEvent(event('checkout.session.completed', { id: 'cs_1', payment_status: 'unpaid' }), { fulfill, log });
+    await handleStripeEvent(event('checkout.session.async_payment_failed', { id: 'cs_2', payment_status: 'unpaid' }), { fulfill, log });
+    await handleStripeEvent(event('charge.refunded', { id: 'ch_1', payment_intent: 'pi_1', refunded: true }), { fulfill, log });
+    await handleStripeEvent(event('charge.dispute.created', { id: 'dp_1', charge: 'ch_1', status: 'needs_response' }), { fulfill, log });
     expect(fulfill).not.toHaveBeenCalled();
+    expect(log).toHaveBeenCalledWith('reembolso registrado', { charge: 'ch_1', paymentIntent: 'pi_1', refunded: true });
+    expect(log).toHaveBeenCalledWith('disputa registrada', {
+      tipo: 'charge.dispute.created',
+      dispute: 'dp_1',
+      charge: 'ch_1',
+      status: 'needs_response',
+    });
   });
 
   it('propaga el error de la entrega para que Stripe reintente', async () => {
