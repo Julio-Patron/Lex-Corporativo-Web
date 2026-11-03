@@ -15,7 +15,7 @@ import nodemailer from 'nodemailer';
 import { commerceMode } from '../lib/commerce';
 import { CONTACT_EMAIL } from '../lib/contact';
 import { licenseEmailFrom, sendLicenseEmail } from './email';
-import type { FulfillmentDeps } from './fulfillment';
+import type { FulfillmentDeps, OrderViewDeps } from './fulfillment';
 import { matchesAppPublicKey, readSigningKey } from './license';
 import { buildPriceCheck, createStripe } from './stripe';
 
@@ -68,16 +68,21 @@ export function mailTransport() {
   });
 }
 
-export function fulfillmentDeps(origin: string): FulfillmentDeps {
-  const env = required({ STRIPE_SECRET_KEY, LICENSE_SIGNING_KEY, SMTP_USER, SMTP_PASSWORD });
+/** Lo necesario para consultar una compra y mostrar sus claves: no depende del correo. */
+export function orderViewDeps(): OrderViewDeps {
+  const env = required({ STRIPE_SECRET_KEY, LICENSE_SIGNING_KEY });
   const signingKey = readSigningKey(env.LICENSE_SIGNING_KEY);
   // En producción sólo se emiten claves que la app instalada acepta.
   if (commerceMode === 'live' && !matchesAppPublicKey(signingKey)) {
     throw new Error('LICENSE_SIGNING_KEY no corresponde a la llave pública de la app.');
   }
+  return { stripe: createStripe(env.STRIPE_SECRET_KEY), signingKey };
+}
+
+export function fulfillmentDeps(origin: string): FulfillmentDeps {
   return {
-    stripe: createStripe(env.STRIPE_SECRET_KEY),
-    signingKey,
+    ...orderViewDeps(),
+    // Sin SMTP, mailTransport lanza al enviar: el webhook responde 500 y Stripe reintenta.
     // El candado contra duplicados es la marca licencia_enviada del PaymentIntent (ver fulfillment.ts).
     sendEmail: (email) => sendLicenseEmail(email, { transport: mailTransport(), from: licenseEmailFrom(LICENSE_EMAIL_FROM) }),
     downloadUrl: `${origin}/descargar`,
