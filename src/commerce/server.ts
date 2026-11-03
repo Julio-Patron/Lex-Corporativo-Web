@@ -19,6 +19,11 @@ import type { FulfillmentDeps, OrderViewDeps } from './fulfillment';
 import { matchesAppPublicKey, readSigningKey } from './license';
 import { buildPriceCheck, createStripe } from './stripe';
 
+export const SMTP_CONNECTION_TIMEOUT_MS = 10_000;
+export const SMTP_GREETING_TIMEOUT_MS = 10_000;
+export const SMTP_SOCKET_TIMEOUT_MS = 20_000;
+export const SMTP_HELO_NAME = 'lexcorporativo.com.mx';
+
 export function logCommerce(message: string, data: Record<string, unknown> = {}) {
   console.log(JSON.stringify({ venta: message, ...data }));
 }
@@ -60,10 +65,19 @@ export function webhookSecret(): string {
 export function mailTransport() {
   const env = required({ SMTP_USER, SMTP_PASSWORD });
   const port = Number(SMTP_PORT ?? 465);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error(`Puerto SMTP inválido: ${String(SMTP_PORT)}.`);
+  }
+  const implicitTls = port === 465;
   return nodemailer.createTransport({
     host: SMTP_HOST ?? 'smtpout.secureserver.net',
     port,
-    secure: port === 465,
+    secure: implicitTls,
+    requireTLS: !implicitTls,
+    name: SMTP_HELO_NAME,
+    connectionTimeout: SMTP_CONNECTION_TIMEOUT_MS,
+    greetingTimeout: SMTP_GREETING_TIMEOUT_MS,
+    socketTimeout: SMTP_SOCKET_TIMEOUT_MS,
     auth: { user: env.SMTP_USER, pass: env.SMTP_PASSWORD },
   });
 }

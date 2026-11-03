@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { getTransformedRoutes } from '@vercel/routing-utils';
+import { getTransformedRoutes, type Header, type Redirect, type RouteWithSrc } from '@vercel/routing-utils';
 import { describe, expect, it } from 'vitest';
 import { applySecurityHeaders, INLINE_JS_CLASS_SHA256, SECURITY_HEADERS } from './lib/security-headers';
 
@@ -9,8 +9,8 @@ const rootDir = process.cwd();
 
 describe('cabeceras HTTP y redirección canónica (vercel.json)', () => {
   const vercelConfig = JSON.parse(fs.readFileSync(path.join(rootDir, 'vercel.json'), 'utf8')) as {
-    redirects: Array<{ source: string; destination: string; permanent?: boolean; has?: Array<{ type: string; value: string }> }>;
-    headers: Array<{ source: string; headers: Array<{ key: string; value: string }> }>;
+    redirects: Redirect[];
+    headers: Header[];
   };
 
   it('compila rutas válidas con @vercel/routing-utils', () => {
@@ -22,13 +22,24 @@ describe('cabeceras HTTP y redirección canónica (vercel.json)', () => {
     expect(result.routes?.length).toBeGreaterThan(0);
   });
 
-  it('redirige www.lexcorporativo.com.mx al dominio raíz con 308 permanente', () => {
+  it('redirige www.lexcorporativo.com.mx al dominio raíz con 308 permanente tanto en / como en subrutas', () => {
     const wwwRedirect = vercelConfig.redirects.find((rule) =>
       rule.has?.some((cond) => cond.type === 'host' && cond.value === 'www.lexcorporativo.com.mx')
     );
     expect(wwwRedirect).toBeDefined();
     expect(wwwRedirect?.permanent).toBe(true);
-    expect(wwwRedirect?.destination).toBe('https://lexcorporativo.com.mx/:path*');
+    expect(wwwRedirect?.destination).toBe('https://lexcorporativo.com.mx/$1');
+
+    const { routes } = getTransformedRoutes({ redirects: vercelConfig.redirects });
+    const compiledRedirect = routes?.find(
+      (route): route is RouteWithSrc => 'src' in route && route.status === 308
+    );
+    expect(compiledRedirect).toBeDefined();
+    const regex = new RegExp(compiledRedirect!.src);
+    const locationTemplate = String(compiledRedirect!.headers?.Location ?? '');
+    expect(regex.test('/')).toBe(true);
+    expect('/'.replace(regex, locationTemplate)).toBe('https://lexcorporativo.com.mx/');
+    expect('/descargar'.replace(regex, locationTemplate)).toBe('https://lexcorporativo.com.mx/descargar');
   });
 
   it('sincroniza las cabeceras globales de vercel.json con SECURITY_HEADERS', () => {

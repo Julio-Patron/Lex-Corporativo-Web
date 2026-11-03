@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { licenseEmailContent, licenseEmailFrom, sendLicenseEmail, type LicenseEmail, type MailTransport } from './email';
+import {
+  licenseEmailContent,
+  licenseEmailFrom,
+  normalizeRecipientEmail,
+  sendLicenseEmail,
+  type LicenseEmail,
+  type MailTransport,
+} from './email';
 import type { IssuedLicense } from './license';
 
 const license = (id: string): IssuedLicense => ({
@@ -55,6 +62,25 @@ describe('correo de licencia', () => {
   it('propaga el rechazo del servidor de correo para que el webhook reintente', async () => {
     const transport: MailTransport = { sendMail: vi.fn().mockRejectedValue(new Error('535 Authentication failed')) };
     await expect(sendLicenseEmail(email, { transport, from: 'x@lexcorporativo.com.mx' })).rejects.toThrow(/535/);
+  });
+
+  it('rechaza destinatarios con CRLF, múltiples direcciones, ángulos o longitud excesiva antes de abrir SMTP', async () => {
+    const transport: MailTransport = { sendMail: vi.fn().mockResolvedValue({}) };
+    expect(normalizeRecipientEmail('  cliente.fiscal+mx@despacho.com.mx  ')).toBe('cliente.fiscal+mx@despacho.com.mx');
+
+    for (const invalid of [
+      '',
+      'a@b.mx\r\nBcc: atacante@ejemplo.com',
+      'Nombre <cliente@ejemplo.mx>',
+      'uno@ejemplo.mx, dos@ejemplo.mx',
+      '"inyeccion"@ejemplo.mx',
+      `${'a'.repeat(245)}@ejemplo.com.mx`,
+    ]) {
+      await expect(sendLicenseEmail({ ...email, to: invalid }, { transport, from: 'x@lexcorporativo.com.mx' })).rejects.toThrow(
+        /destinatario inválida/
+      );
+    }
+    expect(transport.sendMail).not.toHaveBeenCalled();
   });
 });
 

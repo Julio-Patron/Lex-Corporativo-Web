@@ -79,7 +79,7 @@ export async function fulfillOrder(sessionId: string, deps: FulfillmentDeps): Pr
   return { status: 'fulfilled', session, licenses, emailSent: alreadySent || Boolean(order.email) };
 }
 
-/** Eventos de Checkout que importan para la entrega; los demás se ignoran con 200. */
+/** Eventos de Checkout y postventa que importan para entrega y trazabilidad; los demás se ignoran con 200. */
 export async function handleStripeEvent(
   event: Stripe.Event,
   { fulfill, log = () => undefined }: { fulfill: (sessionId: string) => Promise<unknown>; log?: FulfillmentDeps['log'] }
@@ -99,6 +99,19 @@ export async function handleStripeEvent(
     case 'checkout.session.async_payment_failed':
       log('pago fallido', { session: event.data.object.id });
       return;
+    case 'charge.refunded': {
+      const charge = event.data.object;
+      const paymentIntentId = typeof charge.payment_intent === 'string' ? charge.payment_intent : charge.payment_intent?.id ?? null;
+      log('reembolso registrado', { charge: charge.id, paymentIntent: paymentIntentId, refunded: charge.refunded });
+      return;
+    }
+    case 'charge.dispute.created':
+    case 'charge.dispute.closed': {
+      const dispute = event.data.object;
+      const chargeId = typeof dispute.charge === 'string' ? dispute.charge : dispute.charge?.id ?? null;
+      log('disputa registrada', { tipo: event.type, dispute: dispute.id, charge: chargeId, status: dispute.status });
+      return;
+    }
     default:
       return;
   }

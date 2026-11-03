@@ -10,6 +10,17 @@ export interface LicenseEmail {
   supportEmail: string;
 }
 
+const SINGLE_EMAIL_REGEX = /^[^\s<>@,"';:\\()[\]\x00-\x1f\x7f]+@[^\s<>@,"';:\\()[\]\x00-\x1f\x7f]+\.[^\s<>@,"';:\\()[\]\x00-\x1f\x7f]{2,}$/;
+
+/** Valida que el destinatario sea una única dirección de correo sin saltos de línea ni cabeceras inyectadas. */
+export function normalizeRecipientEmail(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 254 || !SINGLE_EMAIL_REGEX.test(trimmed)) {
+    throw new Error('Dirección de correo del destinatario inválida.');
+  }
+  return trimmed;
+}
+
 const escapeHtml = (value: string) =>
   value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char] ?? char);
 
@@ -72,6 +83,7 @@ export interface MailTransport {
 
 /** Envía el correo por el transporte dado. Si el servidor lo rechaza, el error se propaga y el webhook reintenta. */
 export async function sendLicenseEmail(email: LicenseEmail, { transport, from }: { transport: MailTransport; from: string }): Promise<void> {
+  const to = normalizeRecipientEmail(email.to);
   const { subject, text, html } = licenseEmailContent(email);
-  await transport.sendMail({ from, to: email.to, replyTo: email.supportEmail, subject, text, html });
+  await transport.sendMail({ from, to, replyTo: email.supportEmail, subject, text, html });
 }
