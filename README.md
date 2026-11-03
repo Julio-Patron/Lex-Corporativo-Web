@@ -4,7 +4,7 @@ Repositorio del sitio web comercial de **Lex Corporativo Desktop** (`https://lex
 
 ## Estado actual y canal de distribución
 
-- **Canal de distribución para Windows**: **Microsoft Store** (`distribution: "microsoft-store"`, Store ID `9N0W0XBGQ37L`, `https://apps.microsoft.com/detail/9N0W0XBGQ37L`, paquete `Julio-Patrn.LexCorporativo_3xysbhv0k8yfa`), firmado y actualizado por Microsoft sin alertas de SmartScreen. `release-manifest.json` lleva `storeStatus` (`certifying` mientras Microsoft revisa el paquete, `published` cuando la ficha es pública) y permanece en **Fase 0 (`sitePhase: 0`)** hasta el lanzamiento; el validador no admite Fase 1 con la app sin publicar.
+- **Canal de distribución para Windows**: **Microsoft Store** (`distribution: "microsoft-store"`, Store ID `9N0W0XBGQ37L`, `https://apps.microsoft.com/detail/9N0W0XBGQ37L`, paquete `Julio-Patrn.LexCorporativo_3xysbhv0k8yfa`), firmado y actualizado por Microsoft sin alertas de SmartScreen. `release-manifest.json` lleva `storeStatus: "published"` y **Fase 1 (`sitePhase: 1`)** con la venta activa en producción; el validador no admite Fase 1 sin la ficha publicada en la tienda.
 - **Contacto público único**: `admin@lexcorporativo.com.mx` ([`src/lib/contact.ts`](./src/lib/contact.ts)), buzón del correo profesional del dominio. El correo de licencias sale por SMTP desde ese mismo buzón (`nodemailer`, servidor de GoDaddy), sin proveedor adicional ni cambios de DNS.
 - **Datos leídos dinámicamente de manifiestos** (las cifras vigentes viven sólo ahí; no se copian a mano):
   - [`src/data/corpus-manifest.json`](./src/data/corpus-manifest.json): sincronizado con `legal-runtime/corpus/corpus-manifest.json` de `main` en el repositorio de la aplicación (leyes incluidas, artículos y versión del corpus).
