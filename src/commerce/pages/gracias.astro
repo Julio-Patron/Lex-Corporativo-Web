@@ -8,6 +8,7 @@ import { CONTACT_EMAIL } from '../../lib/contact';
 import { viewOrder } from '../fulfillment';
 import type { IssuedLicense } from '../license';
 import { logCommerce, orderViewDeps } from '../server';
+import { applySecurityHeaders } from '../../lib/security-headers';
 
 export const prerender = false;
 
@@ -18,8 +19,8 @@ type State =
   | { kind: 'error' };
 
 // El enlace de esta página da acceso a las claves: no se guarda en cachés ni se envía como referencia a otros sitios.
-Astro.response.headers.set('Cache-Control', 'no-store');
-Astro.response.headers.set('Referrer-Policy', 'no-referrer');
+applySecurityHeaders(Astro.response.headers, { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+
 
 const sessionId = Astro.url.searchParams.get('session_id') ?? '';
 let state: State = { kind: 'missing' };
