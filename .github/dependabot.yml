@@ -1,4 +1,5 @@
 # Actualizaciones semanales agrupadas. Cada PR pasa por CI y lo fusiona el responsable.
+# Los parches de seguridad, incluidos los de versión mayor, pueden abrirse y también se agrupan.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -11,12 +12,37 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     groups:
-      menores:
-        update-types: ["minor", "patch"]
-    # Los saltos mayores (Astro, Tailwind, Nodemailer, Vitest) se prueban y migran en ramas dedicadas.
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
+      dev-dependencies:
+        patterns:
+          - "@types/*"
+          - "eslint*"
+          - "prettier*"
+          - "@vitest/*"
+          - "vitest"
+      fonts-and-ui:
+        patterns:
+          - "@fontsource-variable/*"
+          - "postcss*"
+      core-deps:
+        patterns:
+          - "*"
+      dev-dependencies-security:
+        applies-to: security-updates
+        patterns:
+          - "@types/*"
+          - "eslint*"
+          - "prettier*"
+          - "@vitest/*"
+          - "vitest"
+      fonts-and-ui-security:
+        applies-to: security-updates
+        patterns:
+          - "@fontsource-variable/*"
+          - "postcss*"
+      core-deps-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
@@ -27,4 +53,7 @@ updates:
       prefix: "chore(ci)"
     groups:
       acciones:
+        patterns: ["*"]
+      acciones-security:
+        applies-to: security-updates
         patterns: ["*"]
