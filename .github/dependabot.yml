@@ -1,4 +1,5 @@
 # Actualizaciones semanales agrupadas. Cada PR pasa por CI y lo fusiona el responsable.
+# Los grupos de versión cubren minor y patch. Los majors de versión se migran en ramas dedicadas.
 # Los parches de seguridad, incluidos los de versión mayor, pueden abrirse y también se agrupan.
 version: 2
 updates:
@@ -19,13 +20,22 @@ updates:
           - "prettier*"
           - "@vitest/*"
           - "vitest"
+        update-types:
+          - minor
+          - patch
       fonts-and-ui:
         patterns:
           - "@fontsource-variable/*"
           - "postcss*"
+        update-types:
+          - minor
+          - patch
       core-deps:
         patterns:
           - "*"
+        update-types:
+          - minor
+          - patch
       dev-dependencies-security:
         applies-to: security-updates
         patterns:
@@ -43,6 +53,9 @@ updates:
         applies-to: security-updates
         patterns:
           - "*"
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
