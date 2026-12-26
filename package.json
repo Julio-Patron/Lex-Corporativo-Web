@@ -26,7 +26,7 @@
   },
   "dependencies": {
     "@astrojs/tailwind": "^6.0.2",
-    "@astrojs/vercel": "^8.2.11",
+    "@astrojs/vercel": "^12.0.3",
     "astro": "^5.5.4",
     "nodemailer": "^10.6.6",
     "stripe": "^23.3.0",
