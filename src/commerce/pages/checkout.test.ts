@@ -55,6 +55,6 @@ describe('/api/checkout', () => {
     expect(forwardedOrigin('lex-corporativo-web-preview.vercel.app')).toBe(
       'https://lex-corporativo-web-preview.vercel.app',
     );
-    expect(forwardedOrigin('sitio-externo.ejemplo')).toBe('https://localhost');
+    expect(forwardedOrigin('sitio-externo.ejemplo')).toBe('http://localhost');
   });
 });

@@ -1,5 +1,5 @@
 import { defineConfig, envField } from 'astro/config';
-import tailwind from '@astrojs/tailwind';
+import tailwindcss from '@tailwindcss/vite';
 import vercel from '@astrojs/vercel';
 import { loadEnv } from 'vite';
 import releaseManifest from './src/data/release-manifest.json' with { type: 'json' };
@@ -40,12 +40,7 @@ export default defineConfig({
       { hostname: '**.vercel.app', protocol: 'https' },
     ],
   },
-  integrations: [
-    tailwind({
-      applyBaseStyles: false,
-    }),
-    comercio,
-  ],
+  integrations: [comercio],
   env: {
     schema: {
       STRIPE_SECRET_KEY: secret(),
@@ -60,6 +55,7 @@ export default defineConfig({
     },
   },
   vite: {
+    plugins: [tailwindcss()],
     define: { __COMMERCE_MODE__: JSON.stringify(commerceMode) },
     build: {
       assetsInlineLimit: 0,
